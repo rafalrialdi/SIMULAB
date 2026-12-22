@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs & caches
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.cache/
+coverage/
+dist/
+build/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Local tooling & non-backend workspace files
+graphify-out/
+.graphifyignore
+.fc/
+.opencode/
+.playwright-mcp/
+*.figcraft
+/logo-simulab.png
+/AGENTS.md
+/backend.md
+/desighomepage.md
+/design.md
+/finalscroptahap5.md
+/frontend.md
+/generatefrontend3tugas.md
+/interviewtahap4frontend.md
+/n8n.md
+/prd (2).md
