@@ -2,6 +2,8 @@ import React, { useCallback, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { ROLES } from "../data/roles.js";
+import { useReducedMotion } from "../hooks/useHomepageMotion.js";
+import HomeAmbientBg from "../components/home/HomeAmbientBg.jsx";
 import logoWhite from "../assets/simulab-logo-white.svg";
 import "../styles/pilih-role.css";
 
@@ -83,6 +85,7 @@ const RoleCardButton = React.memo(function RoleCardButton({ role, onSelect }) {
 
 export default function PilihRolePage() {
   const navigate = useNavigate();
+  const reducedMotion = useReducedMotion();
   const [query, setQuery] = useState("");
   const [hasInteractedSearch, setHasInteractedSearch] = useState(false);
 
@@ -123,6 +126,7 @@ export default function PilihRolePage() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="pilih-page">
+        <HomeAmbientBg reducedMotion={reducedMotion} />
         <div className="pilih-container">
           {/* Floating Header Bar (FigCraft 3141) */}
           <motion.header

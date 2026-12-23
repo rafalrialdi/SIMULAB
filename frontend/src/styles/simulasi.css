@@ -1,0 +1,2062 @@
+/* =====================================================================
+   Halaman Simulasi 5 Tahap (/simulasi/:slug)
+   Visual: FigCraft 9940..13865 | Loader: Mentari UNPAM 3D Cube + Scanner
+   Atmosphere: Shared SimuLab Dark Lab Blueprint + Studio Glow
+   ===================================================================== */
+
+.sim-page {
+  position: relative;
+  min-height: 100vh;
+  background: linear-gradient(180deg, #0d1117 0%, #101216 38%, #121212 100%);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+.sim-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(
+      680px circle at 18% 12%,
+      rgba(66, 165, 245, 0.13),
+      rgba(25, 118, 210, 0.04) 45%,
+      transparent 72%
+    ),
+    radial-gradient(
+      620px circle at 84% 78%,
+      rgba(66, 165, 245, 0.1),
+      transparent 70%
+    );
+}
+
+.sim-container {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: clamp(1rem, 2.6vw, 2.5rem) clamp(1rem, 3.3vw, 3rem) clamp(2.5rem, 4.5vw, 3.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ---------- Context Bar (FigCraft 9940 @48,48) ---------- */
+.sim-context-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 20px;
+  min-height: 54px;
+}
+
+.sim-back-btn {
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 10px;
+  background: rgba(30, 30, 30, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.9);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease,
+    color 200ms ease,
+    transform 150ms ease;
+}
+
+.sim-back-btn:hover {
+  border-color: rgba(66, 165, 245, 0.65);
+  background: rgba(66, 165, 245, 0.1);
+  color: #ffffff;
+}
+
+.sim-back-btn:active {
+  transform: scale(0.98);
+}
+
+.sim-context-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sim-context-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.sim-context-role {
+  font-size: clamp(1.15rem, 1.8vw, 1.375rem);
+  font-weight: 700;
+  line-height: 1.25;
+  color: #ffffff;
+}
+
+/* ---------- 5-Stage Pentagon Stepper (FigCraft 9940..13865) ---------- */
+.sim-stepper-card {
+  width: 100%;
+  border-radius: 10px;
+  background: rgba(30, 30, 30, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 22px clamp(1rem, 2.8vw, 2.25rem) 16px;
+}
+
+.sim-stepper-track {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  position: relative;
+  align-items: start;
+}
+
+.sim-step-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  z-index: 1;
+}
+
+.sim-step-line {
+  position: absolute;
+  top: 22px;
+  left: calc(50% + 26px);
+  right: calc(-50% + 26px);
+  height: 2px;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.sim-step-line--done {
+  background: linear-gradient(90deg, #1976d2 0%, #42a5f5 100%);
+  box-shadow: 0 0 12px rgba(66, 165, 245, 0.65);
+}
+
+.sim-step-line--todo {
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.22) 0 6px,
+    transparent 6px 12px
+  );
+}
+
+.sim-pentagon-wrap {
+  position: relative;
+  width: 48px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  transition: transform 280ms var(--ease-expo-out);
+}
+
+.sim-pentagon-wrap--active {
+  filter: drop-shadow(0 0 12px rgba(66, 165, 245, 0.72));
+}
+
+.sim-pentagon-wrap--done {
+  filter: drop-shadow(0 4px 10px rgba(25, 118, 210, 0.35));
+}
+
+.sim-pentagon-num {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 3px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.sim-pentagon-wrap--done .sim-pentagon-num,
+.sim-pentagon-wrap--active .sim-pentagon-num {
+  color: #ffffff;
+}
+
+.sim-step-label {
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.sim-step-item--done .sim-step-label,
+.sim-step-item--active .sim-step-label {
+  color: #ffffff;
+}
+
+.sim-step-sub {
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.sim-stepper-divider {
+  margin: 16px 0 12px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.sim-stepper-weights {
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.sim-stepper-weights strong {
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+/* ---------- Shared Dark Panel Surface ---------- */
+.sim-panel {
+  border-radius: 10px;
+  background: rgba(30, 30, 30, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: clamp(1.25rem, 2.2vw, 2rem);
+}
+
+.sim-stage-shell {
+  width: 100%;
+}
+
+/* ---------- Tahap 1-3: Two-Column Grid (788px : 536px) ---------- */
+.sim-task-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 788fr) minmax(0, 536fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.sim-question-panel {
+  min-height: 692px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.sim-task-title {
+  font-size: clamp(1.2rem, 1.65vw, 1.375rem);
+  font-weight: 700;
+  line-height: 1.35;
+  color: #ffffff;
+}
+
+.sim-task-context {
+  font-size: 14px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.sim-blocks-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+/* ---------- Skeleton Loading (/api/tasks) ---------- */
+@keyframes sim-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+.sim-skeleton {
+  background: rgba(255, 255, 255, 0.13);
+  border-radius: 10px;
+  animation: sim-skeleton-pulse 2s ease-in-out infinite;
+}
+
+.sim-skeleton-title {
+  height: 30px;
+  width: 72%;
+}
+
+.sim-skeleton-context {
+  height: 44px;
+  width: 96%;
+}
+
+.sim-skeleton-block {
+  height: 196px;
+  width: 100%;
+}
+
+.sim-skeleton-block--sm {
+  height: 132px;
+  width: 100%;
+}
+
+.sim-skeleton-expect {
+  height: 92px;
+  width: 100%;
+  margin-top: auto;
+  background: rgba(66, 165, 245, 0.12);
+  border: 1px solid rgba(66, 165, 245, 0.25);
+}
+
+/* ---------- 7 Block Types (generatefrontend3tugas.md §4) ---------- */
+/* 1. Tabel */
+.sim-block-card {
+  background: #121212;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.sim-block-header {
+  min-height: 40px;
+  padding: 8px 16px;
+  background: #252525;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sim-block-header-title {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.sim-block-header-lang {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.sim-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.sim-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 500px;
+}
+
+.sim-table th {
+  height: 36px;
+  padding: 0 14px;
+  text-align: left;
+  background: rgba(66, 165, 245, 0.1);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sim-table td {
+  min-height: 40px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: #ffffff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  vertical-align: middle;
+}
+
+.sim-table tbody tr:nth-child(odd) {
+  background: #171717;
+}
+
+.sim-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.sim-table-num {
+  font-family: Consolas, "Courier New", monospace;
+  white-space: nowrap;
+}
+
+.sim-table-empty {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* 2. Metrik */
+.sim-metrics-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.sim-metric-card {
+  background: #121212;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sim-metric-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.sim-metric-val-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sim-metric-val {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #ffffff;
+}
+
+.sim-metric-badge {
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sim-metric-note {
+  font-size: 12px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* 3. Daftar */
+.sim-list-card {
+  background: #121212;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sim-list-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.sim-list-items {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sim-list-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #ffffff;
+}
+
+.sim-list-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--primary);
+  flex-shrink: 0;
+  margin-top: 7px;
+}
+
+/* 4. Kode */
+.sim-code-scroll {
+  width: 100%;
+  overflow-x: auto;
+  padding: 8px 0;
+}
+
+.sim-code-line {
+  display: flex;
+  align-items: stretch;
+  min-height: 26px;
+  min-width: max-content;
+}
+
+.sim-code-accent {
+  width: 3px;
+  flex-shrink: 0;
+}
+
+.sim-code-num {
+  width: 40px;
+  padding-left: 12px;
+  flex-shrink: 0;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12px;
+  line-height: 26px;
+  color: rgba(255, 255, 255, 0.45);
+  user-select: none;
+}
+
+.sim-code-text {
+  padding-right: 16px;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 13px;
+  line-height: 26px;
+  color: rgba(255, 255, 255, 0.92);
+  white-space: pre;
+}
+
+.sim-code-note {
+  padding: 10px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--primary);
+}
+
+/* 5. Sorotan */
+.sim-sorotan-card {
+  background: #121212;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sim-sorotan-item {
+  border-radius: 8px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sim-sorotan-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sim-sorotan-text {
+  font-size: 13px;
+  line-height: 1.55;
+  color: #ffffff;
+}
+
+/* 6. Panel */
+.sim-panel-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.sim-info-panel {
+  background: #121212;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sim-info-panel-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.sim-info-panel-text {
+  font-size: 13px;
+  line-height: 1.55;
+  color: #ffffff;
+}
+
+/* 7. Komentar */
+.sim-comments-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sim-comment-card {
+  position: relative;
+  background: #121212;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  padding: 12px 16px 12px 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sim-comment-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 4px;
+}
+
+.sim-comment-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+
+.sim-comment-user {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.sim-comment-time {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.sim-comment-tag {
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.sim-comment-body {
+  font-size: 13px;
+  line-height: 1.55;
+  color: #ffffff;
+}
+
+.sim-comment-note {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--primary);
+  padding: 4px 2px 0;
+}
+
+/* Kotak Ekspektasi */
+.sim-expect-box {
+  margin-top: auto;
+  position: relative;
+  border-radius: 10px;
+  background: rgba(66, 165, 245, 0.08);
+  border: 1px solid rgba(66, 165, 245, 0.3);
+  border-left: 4px solid var(--primary);
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sim-expect-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.sim-expect-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sim-expect-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #ffffff;
+}
+
+.sim-expect-num {
+  color: var(--primary-light);
+  font-weight: 600;
+  flex-shrink: 0;
+  min-width: 18px;
+}
+
+/* ---------- Panel Jawaban (Right Column, 536px) ---------- */
+.sim-answer-panel {
+  min-height: 692px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.sim-answer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sim-answer-label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.sim-status-pill {
+  padding: 5px 12px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: #252525;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.72);
+  transition: all 200ms ease;
+}
+
+.sim-status-pill--filled {
+  background: rgba(66, 165, 245, 0.12);
+  border-color: rgba(66, 165, 245, 0.4);
+  color: var(--primary);
+}
+
+.sim-textarea {
+  flex: 1;
+  min-height: 300px;
+  width: 100%;
+  resize: vertical;
+  border-radius: 10px;
+  background: #121212;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 16px;
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.65;
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.sim-textarea::placeholder {
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.sim-textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+
+.sim-textarea:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.sim-answer-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.sim-char-count--warn {
+  color: var(--warning);
+  font-weight: 600;
+}
+
+.sim-attach-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sim-attach-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sim-attach-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.sim-attach-hint {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.sim-attach-dropzone {
+  min-height: 88px;
+  border-radius: 10px;
+  background: #121212;
+  border: 1px dashed rgba(255, 255, 255, 0.24);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+
+.sim-attach-dropzone.is-dragover {
+  border-color: var(--primary);
+  background: rgba(66, 165, 245, 0.08);
+}
+
+.sim-attach-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sim-attach-icon-box {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: rgba(66, 165, 245, 0.12);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.sim-attach-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sim-attach-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sim-attach-sub {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.sim-attach-sub--ready {
+  color: var(--primary);
+}
+
+.sim-attach-card {
+  min-height: 88px;
+  border-radius: 10px;
+  background: #121212;
+  border: 1px solid rgba(66, 165, 245, 0.35);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sim-attach-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.sim-outline-blue-btn {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: transparent;
+  border: 1px solid var(--primary);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.sim-outline-blue-btn:hover {
+  background: rgba(66, 165, 245, 0.14);
+}
+
+.sim-outline-ghost-btn {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 12px;
+  font-weight: 600;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.sim-outline-ghost-btn:hover {
+  border-color: rgba(255, 255, 255, 0.42);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.sim-attach-error {
+  font-size: 12px;
+  color: var(--error);
+}
+
+/* ---------- Action Buttons (Consistent with FigCraft & frontend.md) ---------- */
+.sim-nav-bar {
+  margin-top: auto;
+  padding-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.sim-nav-bar--end {
+  justify-content: flex-end;
+}
+
+.sim-btn-secondary {
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 10px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: rgba(255, 255, 255, 0.85);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease,
+    color 200ms ease,
+    transform 150ms ease;
+}
+
+.sim-btn-secondary:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+
+.sim-btn-secondary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.sim-btn-primary {
+  height: 44px;
+  min-width: 176px;
+  padding: 0 22px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: linear-gradient(135deg, #1976d2 0%, #42a5f5 100%);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  box-shadow: 0 4px 14px rgba(25, 118, 210, 0.38);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition:
+    transform 200ms ease,
+    box-shadow 200ms ease,
+    filter 200ms ease,
+    opacity 200ms ease;
+}
+
+.sim-btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(66, 165, 245, 0.42);
+  filter: brightness(1.06);
+}
+
+.sim-btn-primary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.sim-btn-primary:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.sim-btn-primary--pulse {
+  box-shadow:
+    0 0 0 2px rgba(66, 165, 245, 0.55),
+    0 8px 26px rgba(66, 165, 245, 0.55);
+}
+
+/* Deep-Blue Professional Error Button (frontend.md §3.1) */
+.sim-btn-deep-blue {
+  min-width: 180px;
+  height: 44px;
+  padding: 0 24px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: linear-gradient(135deg, #1565c0 0%, #1976d2 100%);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  box-shadow: 0 4px 14px rgba(21, 101, 192, 0.35);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition:
+    background 200ms ease,
+    transform 200ms ease,
+    box-shadow 200ms ease,
+    opacity 200ms ease;
+}
+
+.sim-btn-deep-blue:hover:not(:disabled) {
+  background: linear-gradient(135deg, #1976d2 0%, #1e88e5 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(21, 101, 192, 0.42);
+}
+
+.sim-btn-deep-blue:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.sim-btn-deep-blue:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ---------- Mentari UNPAM Live 3D Cube Loader + Scanner (Tahap 4 & 5) ---------- */
+.sim-loader-panel {
+  min-height: 692px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 32px;
+}
+
+.mentari-cube-stage {
+  width: 68px;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 400px;
+}
+
+/* Exact CSS from live https://mentari.unpam.ac.id/assets/index-BXgBDw3y.css adapted to #42A5F5 */
+.mentari-spinner {
+  width: 44px;
+  height: 44px;
+  position: relative;
+  animation: mentari-spinner-cube 2s ease 0s infinite normal none running;
+  transform-style: preserve-3d;
+}
+
+.mentari-spinner > div {
+  background-color: rgba(66, 165, 245, 0.2);
+  height: 100%;
+  position: absolute;
+  width: 100%;
+  border: 2px solid #42a5f5;
+  box-sizing: border-box;
+}
+
+.mentari-spinner div:nth-of-type(1) {
+  transform: translateZ(-22px) rotateY(180deg);
+}
+
+.mentari-spinner div:nth-of-type(2) {
+  transform: rotateY(-270deg) translateX(50%);
+  transform-origin: top right;
+}
+
+.mentari-spinner div:nth-of-type(3) {
+  transform: rotateY(270deg) translateX(-50%);
+  transform-origin: center left;
+}
+
+.mentari-spinner div:nth-of-type(4) {
+  transform: rotateX(90deg) translateY(-50%);
+  transform-origin: top center;
+}
+
+.mentari-spinner div:nth-of-type(5) {
+  transform: rotateX(-90deg) translateY(50%);
+  transform-origin: bottom center;
+}
+
+.mentari-spinner div:nth-of-type(6) {
+  transform: translateZ(22px);
+}
+
+@keyframes mentari-spinner-cube {
+  0% {
+    transform: rotate(45deg) rotateX(-25deg) rotateY(25deg);
+  }
+  50% {
+    transform: rotate(45deg) rotateX(-385deg) rotateY(25deg);
+  }
+  100% {
+    transform: rotate(45deg) rotateX(-385deg) rotateY(385deg);
+  }
+}
+
+.mentari-scanner {
+  display: inline-block;
+}
+
+.mentari-scanner span {
+  color: transparent;
+  font-family: var(--font-sans);
+  font-size: 1.35rem;
+  font-weight: 500;
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.mentari-scanner span::before {
+  content: "Menunggu...";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 100%;
+  border-right: 2px solid #42a5f5;
+  overflow: hidden;
+  white-space: nowrap;
+  color: #42a5f5;
+  animation: mentari-scanner-type 2s linear 0s infinite normal none running;
+}
+
+@keyframes mentari-scanner-type {
+  0%,
+  10%,
+  100% {
+    width: 0;
+  }
+  11%,
+  21%,
+  31%,
+  41%,
+  51%,
+  61%,
+  71%,
+  81%,
+  91% {
+    border-right-color: #42a5f5;
+  }
+  60%,
+  80% {
+    width: 100%;
+  }
+}
+
+.sim-loader-sub {
+  margin-top: -16px;
+  max-width: 440px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+/* ---------- Centered Error & Rate Limit 429 Screens (frontend.md §3 & §4) ---------- */
+.sim-error-fullscreen {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  background: linear-gradient(180deg, #0d1117 0%, #101216 42%, #121212 100%);
+  overflow: hidden;
+}
+
+.sim-error-panel {
+  min-height: 692px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.sim-error-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 520px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(25, 118, 210, 0.14) 0%, rgba(30, 30, 30, 0.96) 100%);
+  border: 1px solid rgba(66, 165, 245, 0.35);
+  box-shadow: 0 24px 54px -20px rgba(0, 0, 0, 0.72);
+  padding: clamp(2rem, 4vw, 2.75rem) clamp(1.5rem, 3.5vw, 2.25rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.sim-error-card--rate-limit {
+  background: linear-gradient(180deg, rgba(255, 213, 79, 0.08) 0%, rgba(30, 30, 30, 0.96) 100%);
+  border-color: rgba(255, 213, 79, 0.36);
+}
+
+.sim-rate-pill {
+  padding: 5px 14px;
+  border-radius: 9999px;
+  background: rgba(255, 213, 79, 0.14);
+  border: 1px solid rgba(255, 213, 79, 0.35);
+  color: #ffd54f;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sim-error-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(25, 118, 210, 0.2);
+  border: 1px solid rgba(66, 165, 245, 0.35);
+  color: #42a5f5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sim-error-icon--rate-limit {
+  background: rgba(255, 213, 79, 0.14);
+  border-color: rgba(255, 213, 79, 0.35);
+  color: #ffd54f;
+}
+
+.sim-error-title {
+  font-size: clamp(1.2rem, 2vw, 1.375rem);
+  font-weight: 700;
+  line-height: 1.3;
+  color: #ffffff;
+}
+
+.sim-error-message {
+  font-size: 14px;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.72);
+  max-width: 44ch;
+}
+
+.sim-error-note {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.52);
+}
+
+.sim-error-countdown {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffd54f;
+}
+
+.sim-error-actions {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.sim-error-secondary-link {
+  background: transparent;
+  border: 0;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 12px;
+  transition: color 180ms ease;
+}
+
+.sim-error-secondary-link:hover {
+  color: var(--primary);
+}
+
+/* ---------- Tahap 4: CV Input (Frame 12562) ---------- */
+.sim-cv-panel {
+  min-height: 692px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sim-cv-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.sim-cv-sub {
+  margin-top: 4px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.sim-cv-dropzone {
+  flex: 1;
+  min-height: 410px;
+  border-radius: 10px;
+  background: #121212;
+  border: 1.5px dashed rgba(255, 255, 255, 0.24);
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+
+.sim-cv-dropzone.is-dragover {
+  border-color: var(--primary);
+  background: rgba(66, 165, 245, 0.08);
+}
+
+.sim-cv-upload-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 12px;
+  background: rgba(66, 165, 245, 0.12);
+  border: 1px solid rgba(66, 165, 245, 0.35);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sim-cv-drop-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.sim-cv-drop-sub {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.56);
+}
+
+.sim-cv-pick-btn {
+  margin-top: 4px;
+  height: 40px;
+  padding: 0 22px;
+  border-radius: 10px;
+  background: rgba(66, 165, 245, 0.1);
+  border: 1px solid var(--primary);
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    background-color 180ms ease,
+    transform 150ms ease;
+}
+
+.sim-cv-pick-btn:hover {
+  background: rgba(66, 165, 245, 0.2);
+}
+
+.sim-cv-selected-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 22px 26px;
+  border-radius: 12px;
+  background: rgba(66, 165, 245, 0.08);
+  border: 1px solid rgba(66, 165, 245, 0.35);
+  max-width: 440px;
+  width: 100%;
+}
+
+.sim-cv-file-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: #ffffff;
+  word-break: break-word;
+}
+
+.sim-cv-file-meta {
+  font-size: 12.5px;
+  color: var(--primary-light);
+}
+
+.sim-cv-privacy {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.sim-cv-privacy strong {
+  color: var(--warning);
+  letter-spacing: 0.04em;
+  margin-right: 6px;
+}
+
+/* ---------- Tahap 4: Chat Room (Frame 12754) ---------- */
+.sim-chat-panel {
+  min-height: 692px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sim-chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.sim-chat-hrd {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.sim-hrd-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(66, 165, 245, 0.28) 0%, rgba(25, 118, 210, 0.38) 100%);
+  border: 1px solid rgba(66, 165, 245, 0.55);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sim-hrd-avatar--sm {
+  width: 28px;
+  height: 28px;
+  font-size: 13px;
+}
+
+.sim-chat-hrd-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.sim-chat-hrd-sub {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.sim-online-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  background: rgba(129, 199, 132, 0.12);
+  border: 1px solid rgba(129, 199, 132, 0.35);
+  color: #81c784;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sim-online-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #81c784;
+}
+
+.sim-chat-messages {
+  flex: 1;
+  min-height: 360px;
+  max-height: 440px;
+  overflow-y: auto;
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sim-bubble-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 78%;
+}
+
+.sim-bubble-row--user {
+  align-self: flex-end;
+  justify-content: flex-end;
+}
+
+.sim-bubble-row--hrd {
+  align-self: flex-start;
+}
+
+.sim-bubble {
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #ffffff;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.sim-bubble--hrd {
+  background: #252525;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.sim-bubble--user {
+  background: linear-gradient(135deg, #1976d2 0%, #42a5f5 100%);
+}
+
+/* Inline typing dots */
+.sim-typing-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+}
+
+.sim-typing-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.72);
+  animation: sim-dot-bounce 1.2s ease-in-out infinite;
+}
+
+.sim-typing-dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.sim-typing-dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes sim-dot-bounce {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  40% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+.sim-chat-ended-banner {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(66, 165, 245, 0.12);
+  border: 1px solid rgba(66, 165, 245, 0.35);
+  color: var(--primary-light);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.sim-chat-composer-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sim-chat-composer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sim-chat-input {
+  flex: 1;
+  height: 46px;
+  border-radius: 10px;
+  background: #121212;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 0 16px;
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.sim-chat-input::placeholder {
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.sim-chat-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+
+.sim-chat-input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.sim-chat-send-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: linear-gradient(135deg, #1976d2 0%, #42a5f5 100%);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition:
+    transform 160ms ease,
+    filter 160ms ease,
+    opacity 160ms ease;
+}
+
+.sim-chat-send-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.sim-chat-send-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.sim-chat-composer-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.48);
+}
+
+/* ---------- Tahap 5: Result Panel (Frame 13865) ---------- */
+.sim-result-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.sim-result-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.sim-result-title {
+  margin-top: 4px;
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.25;
+  color: #ffffff;
+}
+
+.sim-result-summary-row {
+  display: grid;
+  grid-template-columns: minmax(300px, 400px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.sim-result-box {
+  border-radius: 10px;
+  background: #252525;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sim-result-box-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.sim-donut-body {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.sim-donut-wrap {
+  position: relative;
+  width: 170px;
+  height: 170px;
+  flex-shrink: 0;
+}
+
+.sim-donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+.sim-donut-pct {
+  font-family: var(--font-sans);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #ffffff;
+}
+
+.sim-donut-cap {
+  margin-top: 2px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.sim-donut-legend {
+  flex: 1;
+  min-width: 130px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sim-legend-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+}
+
+.sim-legend-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.sim-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.sim-legend-val {
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.sim-summary-text-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.sim-summary-text {
+  font-size: 15px;
+  line-height: 1.85;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.sim-result-section-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.sim-result-section-sub {
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.52);
+}
+
+.sim-components-grid {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.sim-comp-card {
+  border-radius: 10px;
+  background: #252525;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sim-comp-label {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.sim-comp-score-row {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.sim-comp-score {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #ffffff;
+}
+
+.sim-comp-of {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.sim-comp-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: #3a3a3a;
+  overflow: hidden;
+}
+
+.sim-comp-fill {
+  height: 100%;
+  border-radius: 4px;
+  min-width: 8px;
+  transition: width 700ms var(--ease-expo-out);
+}
+
+.sim-comp-weight {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.sim-eval-grid {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+  align-items: stretch;
+}
+
+.sim-eval-card {
+  border-radius: 10px;
+  background: #252525;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 116px;
+}
+
+.sim-eval-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.sim-eval-text {
+  font-size: 13px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* ---------- Responsive Breakpoints ---------- */
+@media (max-width: 1140px) {
+  .sim-components-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1023px) {
+  .sim-task-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sim-question-panel,
+  .sim-answer-panel {
+    min-height: auto;
+  }
+
+  .sim-result-summary-row {
+    grid-template-columns: 1fr;
+  }
+
+  .sim-eval-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767px) {
+  .sim-stepper-card {
+    padding: 16px 12px 14px;
+  }
+
+  .sim-pentagon-wrap {
+    width: 38px;
+    height: 36px;
+  }
+
+  .sim-step-line {
+    top: 17px;
+    left: calc(50% + 20px);
+    right: calc(-50% + 20px);
+  }
+
+  .sim-step-label {
+    font-size: 11px;
+  }
+
+  .sim-step-sub {
+    font-size: 10px;
+  }
+
+  .sim-components-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sim-bubble-row {
+    max-width: 90%;
+  }
+
+  .sim-nav-bar {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .sim-btn-primary,
+  .sim-btn-secondary {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sim-skeleton,
+  .mentari-spinner,
+  .mentari-scanner span::before,
+  .sim-typing-dots span {
+    animation: none !important;
+  }
+
+  .mentari-scanner span::before {
+    width: 100%;
+    border-right-color: transparent;
+  }
+}

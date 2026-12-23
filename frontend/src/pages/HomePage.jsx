@@ -2,6 +2,7 @@ import React, { useCallback, useLayoutEffect } from "react";
 import { useViewportInfo, useReducedMotion } from "../hooks/useHomepageMotion.js";
 import { scrollToSelector, scrollToTopImmediate } from "../lib/lenis.js";
 import HomeHeader from "../components/home/HomeHeader.jsx";
+import HomeAmbientBg from "../components/home/HomeAmbientBg.jsx";
 import HeroSection from "../components/home/HeroSection.jsx";
 import StatsSection from "../components/home/StatsSection.jsx";
 import AboutSection from "../components/home/AboutSection.jsx";
@@ -30,8 +31,9 @@ export default function HomePage() {
 
   return (
     <div className="home-page">
+      <HomeAmbientBg reducedMotion={reducedMotion} />
       <HomeHeader isMobile={isMobile} onAnchorClick={handleAnchorClick} />
-      <main>
+      <main className="home-main">
         <HeroSection
           isTabletOrBelow={isTabletOrBelow}
           reducedMotion={reducedMotion}

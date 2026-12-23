@@ -4,11 +4,17 @@
    ===================================================================== */
 
 .home-page {
-  background: var(--bg-default);
+  position: relative;
+  background: linear-gradient(180deg, #0d1117 0%, #101216 32%, #121212 68%, #0e1116 100%);
   color: var(--text-primary);
   font-family: var(--font-body);
   min-height: 100vh;
   overflow-x: clip;
+}
+
+.home-main {
+  position: relative;
+  z-index: 1;
 }
 
 .home-container {
@@ -379,7 +385,7 @@
 .home-hero {
   position: relative;
   width: 100%;
-  background: var(--bg-default);
+  background: transparent;
   padding-top: var(--home-navbar-height);
   min-height: 100vh;
   min-height: 100dvh;
@@ -389,7 +395,29 @@
   overflow: hidden;
 }
 
+.home-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(
+      680px circle at 76% 48%,
+      rgba(66, 165, 245, 0.17),
+      rgba(25, 118, 210, 0.06) 45%,
+      transparent 72%
+    ),
+    radial-gradient(
+      520px circle at 14% 22%,
+      rgba(144, 202, 249, 0.07),
+      transparent 65%
+    );
+}
+
 .home-hero-inner {
+  position: relative;
+  z-index: 1;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -739,6 +767,8 @@
    3. BAND ANGKA (#angka) — Pure Fluid Grid
    ===================================================================== */
 .stats-section {
+  position: relative;
+  z-index: 2;
   width: 100%;
   background: var(--secondary);
   padding-block: clamp(3.5rem, 7vw, 5.5rem);
@@ -873,10 +903,30 @@
    4. TENTANG (#tentang) — Pure Fluid 2-Column Grid
    ===================================================================== */
 .about-section {
+  position: relative;
   width: 100%;
-  background: var(--bg-default);
+  background: transparent;
   padding-block: clamp(4rem, 8vw, 7rem);
   overflow: hidden;
+}
+
+.about-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    640px circle at 82% 52%,
+    rgba(66, 165, 245, 0.13),
+    rgba(25, 118, 210, 0.04) 46%,
+    transparent 72%
+  );
+}
+
+.about-section > .home-container {
+  position: relative;
+  z-index: 1;
 }
 
 .about-grid {
@@ -979,10 +1029,52 @@
    5. BOBOT PENILAIAN (#penilaian) — Fluid Interactive Accordion
    ===================================================================== */
 .scoring-section {
+  position: relative;
   width: 100%;
-  background: var(--bg-paper);
+  background: transparent;
   padding-block: clamp(4rem, 8vw, 7rem);
   overflow: hidden;
+}
+
+.scoring-section::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(980px, 88%);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(66, 165, 245, 0.32) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.scoring-section::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(
+      ellipse 72% 46% at 50% 10%,
+      rgba(66, 165, 245, 0.14),
+      transparent 70%
+    ),
+    radial-gradient(
+      560px circle at 84% 78%,
+      rgba(25, 118, 210, 0.09),
+      transparent 70%
+    );
+}
+
+.scoring-section > .home-container {
+  position: relative;
+  z-index: 1;
 }
 
 .section-heading {
@@ -1195,6 +1287,11 @@
 /* =====================================================================
    6. ALUR SIMULASI (#cara-kerja) — 5 Stages Pinned Horizontal Scroll
    ===================================================================== */
+.process-section {
+  position: relative;
+  background: transparent;
+}
+
 .process-sticky-shell {
   position: sticky;
   top: 0;
@@ -1206,6 +1303,12 @@
   justify-content: center;
   overflow: hidden;
   padding-top: calc(var(--home-navbar-height) * 0.5);
+  background: radial-gradient(
+    ellipse 72% 48% at 50% 52%,
+    rgba(66, 165, 245, 0.12),
+    rgba(25, 118, 210, 0.03) 54%,
+    transparent 76%
+  );
 }
 
 .process-track-viewport {
@@ -1272,10 +1375,46 @@
    7. CONTOH TUGAS (#tugas) — Exact 3 Cards Fluid Grid (FigCraft 6731)
    ===================================================================== */
 .examples-section {
+  position: relative;
   width: 100%;
-  background: var(--bg-default);
+  background: transparent;
   padding-block: clamp(3.5rem, 7vw, 6rem);
   overflow: hidden;
+}
+
+.examples-section::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(920px, 86%);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(66, 165, 245, 0.35) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.examples-section::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    ellipse 68% 46% at 50% 18%,
+    rgba(66, 165, 245, 0.11),
+    transparent 72%
+  );
+}
+
+.examples-section > .home-container {
+  position: relative;
+  z-index: 1;
 }
 
 .examples-grid {
@@ -1464,16 +1603,46 @@
    ===================================================================== */
 .final-cta-section {
   position: relative;
+  z-index: 1;
   width: 100%;
-  background: var(--bg-paper);
+  background: transparent;
   padding-block: clamp(5rem, 9.5vw, 8.5rem);
   overflow: hidden;
+}
+
+.final-cta-section::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(980px, 88%);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(66, 165, 245, 0.34) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 2;
 }
 
 .final-cta-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(18, 18, 18, 0.8);
+  background:
+    radial-gradient(
+      ellipse 68% 54% at 50% 40%,
+      rgba(66, 165, 245, 0.14) 0%,
+      transparent 66%
+    ),
+    radial-gradient(
+      ellipse 78% 72% at 50% 50%,
+      rgba(13, 17, 23, 0.56) 0%,
+      rgba(13, 17, 23, 0.22) 70%,
+      rgba(13, 17, 23, 0.48) 100%
+    );
   z-index: 1;
   pointer-events: none;
 }
@@ -1492,8 +1661,13 @@
   width: 100%;
   max-width: 824px;
   border-radius: 16px;
-  background: var(--bg-default);
+  background: rgba(16, 20, 26, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 2px solid var(--primary);
+  box-shadow:
+    0 24px 60px -20px rgba(0, 0, 0, 0.78),
+    0 0 36px -14px rgba(66, 165, 245, 0.32);
   padding: clamp(1.5rem, 3vw, 2.5rem);
   text-align: left;
 }
@@ -1556,10 +1730,31 @@
    9. FOOTER — Fluid Giant Wordmark + 4-Column Grid
    ===================================================================== */
 .home-footer {
+  position: relative;
+  z-index: 1;
   width: 100%;
-  background: var(--bg-default);
+  background: transparent;
   padding-block: clamp(3.5rem, 6.5vw, 5.5rem) clamp(1.5rem, 3vw, 2.5rem);
   overflow: hidden;
+}
+
+.home-footer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    ellipse 76% 58% at 50% 14%,
+    rgba(66, 165, 245, 0.14),
+    rgba(25, 118, 210, 0.04) 48%,
+    transparent 72%
+  );
+}
+
+.home-footer > .home-container {
+  position: relative;
+  z-index: 1;
 }
 
 .footer-wordmark {

@@ -108,8 +108,8 @@ const ProcessSection = React.memo(function ProcessSection({ isTabletOrBelow, red
     return (
       <section
         id="cara-kerja"
+        className="process-section"
         style={{
-          background: "var(--bg-default)",
           paddingBlock: "clamp(3.5rem, 8vw, 5.5rem)",
         }}
       >
@@ -140,8 +140,8 @@ const ProcessSection = React.memo(function ProcessSection({ isTabletOrBelow, red
     return (
       <section
         id="cara-kerja"
+        className="process-section"
         style={{
-          background: "var(--bg-default)",
           paddingBlock: "clamp(4rem, 7vw, 6rem)",
         }}
       >
@@ -167,11 +167,11 @@ const ProcessSection = React.memo(function ProcessSection({ isTabletOrBelow, red
     <section
       id="cara-kerja"
       ref={sectionRef}
+      className="process-section"
       style={{
         position: "relative",
         width: "100%",
         height: `calc(100vh + ${travel}px)`,
-        background: "var(--bg-default)",
       }}
     >
       <div className="process-sticky-shell">
