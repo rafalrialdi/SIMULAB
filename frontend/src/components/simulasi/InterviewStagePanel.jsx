@@ -386,7 +386,8 @@ const InterviewStagePanel = React.memo(function InterviewStagePanel({
             variant="panel"
             isRateLimit={Boolean(errorInfo?.isRateLimit)}
             retryAfterSeconds={errorInfo?.retryAfter || 60}
-            title="Koneksi Interview Terputus"
+            errorCode="ERR_INTERVIEW_DISCONNECTED"
+            title="Koneksi interview terputus"
             message={
               errorInfo?.message ||
               "Sesi analisis CV atau percakapan interview mengalami kendala. Jawaban tugas Anda di tahap 1–3 tetap aman."

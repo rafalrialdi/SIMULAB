@@ -351,7 +351,8 @@ function Simulation({ role }) {
           variant="fullscreen"
           isRateLimit={Boolean(tasksState.error?.isRateLimit)}
           retryAfterSeconds={tasksState.error?.retryAfter || 60}
-          title="Gagal Memuat Tugas Simulasi"
+          errorCode="ERR_SERVICE_UNAVAILABLE"
+          title="Gagal memuat tugas simulasi"
           message={
             tasksState.error?.message ||
             "Terjadi kendala saat menyiapkan tiga tugas untuk role ini. Muat ulang halaman untuk mencoba kembali."

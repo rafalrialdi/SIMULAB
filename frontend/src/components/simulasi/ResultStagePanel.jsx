@@ -140,7 +140,8 @@ const ResultStagePanel = React.memo(function ResultStagePanel({
         variant="panel"
         isRateLimit={Boolean(errorInfo?.isRateLimit)}
         retryAfterSeconds={errorInfo?.retryAfter || 60}
-        title="Gagal Menghitung Skor Akhir"
+        errorCode="ERR_SCORING_FAILED"
+        title="Gagal menghitung skor akhir"
         message={
           errorInfo?.message ||
           "Layanan penilaian AI sedang sibuk atau terputus. Seluruh jawaban dan riwayat interview Anda masih tersimpan di halaman ini."

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "motion/react";
-import HomeAmbientBg from "../home/HomeAmbientBg.jsx";
+import DinoRunnerScene from "./DinoRunnerScene.jsx";
 
 const EXPO_EASE = [0.16, 1, 0.3, 1];
 
@@ -15,6 +15,7 @@ const SimulasiErrorBox = React.memo(function SimulasiErrorBox({
   variant = "panel", // "fullscreen" | "panel"
   isRateLimit = false,
   retryAfterSeconds = 60,
+  errorCode = "",
   title,
   message,
   progressNote = "",
@@ -35,59 +36,39 @@ const SimulasiErrorBox = React.memo(function SimulasiErrorBox({
     return () => window.clearInterval(id);
   }, [isRateLimit, remaining]);
 
-  const card = (
+  const resolvedTitle = isRateLimit ? "Terlalu banyak permintaan" : title;
+  const resolvedMessage = isRateLimit
+    ? "Aktivitas dari jaringan atau perangkat Anda melebihi batas sementara (30 permintaan per menit). Silakan tunggu beberapa menit lalu coba lagi."
+    : message;
+  const resolvedCode = isRateLimit
+    ? "ERR_TOO_MANY_REQUESTS"
+    : errorCode || "ERR_SERVICE_UNAVAILABLE";
+
+  const content = (
     <motion.div
-      className={`sim-error-card ${isRateLimit ? "sim-error-card--rate-limit" : ""}`}
-      initial={{ opacity: 0, y: 24, scale: 0.97, filter: "blur(6px)" }}
-      animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
-      transition={{ duration: 0.55, ease: EXPO_EASE }}
+      className="sim-error-layout"
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, ease: EXPO_EASE }}
       role="alert"
     >
-      <div
-        className={`sim-error-icon ${isRateLimit ? "sim-error-icon--rate-limit" : ""}`}
-        aria-hidden="true"
-      >
-        {isRateLimit ? (
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
-            <path
-              d="M6 2H18M6 22H18M7 2V6.5C7 8.4 8.2 10.1 10 10.9L12 12L10 13.1C8.2 13.9 7 15.6 7 17.5V22M17 2V6.5C17 8.4 15.8 10.1 14 10.9L12 12L14 13.1C15.8 13.9 17 15.6 17 17.5V22"
-              stroke="currentColor"
-              strokeWidth="1.9"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        ) : (
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
-            <circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeWidth="1.9" />
-            <path
-              d="M12 7.5V12.8"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-            />
-            <circle cx="12" cy="16.4" r="1.2" fill="currentColor" />
-          </svg>
+      <DinoRunnerScene reducedMotion={reducedMotion} />
+
+      <div className="sim-error-copy">
+        <h2 className="sim-error-title">{resolvedTitle}</h2>
+
+        <p className="sim-error-message">{resolvedMessage}</p>
+
+        {progressNote && <p className="sim-error-note">{progressNote}</p>}
+
+        {isRateLimit && remaining > 0 && (
+          <p className="sim-error-countdown">
+            Tersedia kembali dalam {formatSeconds(remaining)}
+          </p>
         )}
+
+        <p className="sim-error-code">{resolvedCode}</p>
       </div>
-
-      <h2 className="sim-error-title">
-        {isRateLimit ? "Terlalu Banyak Permintaan" : title}
-      </h2>
-
-      <p className="sim-error-message">
-        {isRateLimit
-          ? "Aktivitas dari jaringan atau perangkat Anda melebihi batas sementara (30 permintaan per menit). Silakan tunggu beberapa menit lalu coba lagi."
-          : message}
-      </p>
-
-      {progressNote && <p className="sim-error-note">{progressNote}</p>}
-
-      {isRateLimit && remaining > 0 && (
-        <p className="sim-error-countdown">
-          Anda dapat mencoba kembali dalam {formatSeconds(remaining)}...
-        </p>
-      )}
 
       <div className="sim-error-actions">
         <button
@@ -113,15 +94,10 @@ const SimulasiErrorBox = React.memo(function SimulasiErrorBox({
   );
 
   if (variant === "fullscreen") {
-    return (
-      <div className="sim-error-fullscreen">
-        <HomeAmbientBg reducedMotion={reducedMotion} />
-        {card}
-      </div>
-    );
+    return <div className="sim-error-fullscreen">{content}</div>;
   }
 
-  return <div className="sim-panel sim-error-panel">{card}</div>;
+  return <div className="sim-panel sim-error-panel">{content}</div>;
 });
 
 export default SimulasiErrorBox;
