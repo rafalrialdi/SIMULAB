@@ -167,13 +167,12 @@
   color: #ffffff;
 }
 
-/* ---------- Empty Search State ---------- */
+/* ---------- Empty Search State (clean, no box background/border) ---------- */
 .pilih-empty {
   grid-column: 1 / -1;
   padding: clamp(2.5rem, 6vw, 4rem) 1.5rem;
-  border-radius: var(--radius-card);
-  background: var(--bg-paper);
-  border: 1px solid var(--border);
+  background: transparent;
+  border: 0;
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -264,11 +263,6 @@
   position: relative;
   isolation: isolate;
   display: flex;
-  transition: transform 120ms ease;
-}
-
-.role-card-wrap:active {
-  transform: scale(0.98);
 }
 
 .role-card {
@@ -417,65 +411,10 @@
   opacity: 0.28;
 }
 
-/* ---------- Staggered Entrance (Lunix-style blur + rise) ---------- */
-@keyframes pilihHeaderIn {
-  0% {
-    opacity: 0;
-    transform: translateY(-20px);
-    filter: blur(6px);
-  }
-  100% {
-    opacity: 1;
-    transform: none;
-    filter: none;
-  }
-}
-
-@keyframes pilihReveal {
-  0% {
-    opacity: 0;
-    transform: translateY(42px) scale(0.97);
-    filter: blur(10px);
-  }
-  100% {
-    opacity: 1;
-    transform: none;
-    filter: none;
-  }
-}
-
-@keyframes pilihSearchIn {
-  0% {
-    opacity: 0;
-    transform: translateY(26px) scale(0.96);
-    filter: blur(6px);
-  }
-  100% {
-    opacity: 1;
-    transform: none;
-    filter: none;
-  }
-}
-
-.pilih-header-in {
-  animation: pilihHeaderIn 850ms var(--ease-expo-out) var(--d, 0ms) both;
-}
-
-.pilih-reveal {
-  animation: pilihReveal 950ms var(--ease-expo-out) var(--d, 0ms) both;
-}
-
-.pilih-search-in {
-  animation: pilihSearchIn 580ms var(--ease-expo-out) var(--d, 0ms) both;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .role-card,
   .role-card::before,
-  .role-card__icon,
-  .pilih-header-in,
-  .pilih-reveal,
-  .pilih-search-in {
+  .role-card__icon {
     transition: none !important;
     animation: none !important;
   }
@@ -488,9 +427,5 @@
   .role-card:hover .role-card__icon,
   .role-card:focus-visible .role-card__icon {
     transform: rotate(-45deg) !important;
-  }
-
-  .role-card-wrap:active {
-    transform: none !important;
   }
 }
