@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import { HERO_FACTS } from "../../data/roles.js";
 import { useInViewOnce } from "../../hooks/useHomepageMotion.js";
 import CtaButton from "./CtaButton.jsx";
 import Reveal from "./Reveal.jsx";
@@ -269,7 +268,6 @@ const HeroSection = React.memo(function HeroSection({
     [cycleCardToBack, schedule, stackScale]
   );
 
-  const factsList = useMemo(() => HERO_FACTS, []);
   const mobileGallery = useMemo(() => [...HERO_GALLERY].reverse(), []);
 
   return (
@@ -450,23 +448,6 @@ const HeroSection = React.memo(function HeroSection({
               </div>
             )}
           </div>
-        </div>
-
-        {/* Bottom 4 Facts strip — static info items (no hover effect) */}
-        <div className="home-hero-facts">
-          {factsList.map((fact, idx) => (
-            <Reveal
-              key={fact.label}
-              delay={300 + idx * 90}
-              threshold={0.05}
-              reducedMotion={reducedMotion}
-            >
-              <div className="hero-fact-item">
-                <div className="hero-fact-title">{fact.label}</div>
-                <p className="hero-fact-sub">{fact.sub}</p>
-              </div>
-            </Reveal>
-          ))}
         </div>
       </div>
     </section>
