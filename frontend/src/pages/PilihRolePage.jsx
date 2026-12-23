@@ -36,7 +36,7 @@ const BannerMotif = React.memo(function BannerMotif() {
   }, []);
 
   return (
-    <div className="pilih-banner" aria-hidden="true">
+    <div className="pilih-banner pilih-reveal" style={{ "--d": "90ms" }} aria-hidden="true">
       <svg
         className="pilih-banner-svg"
         viewBox="0 0 1344 102"
@@ -97,13 +97,18 @@ const BannerMotif = React.memo(function BannerMotif() {
   );
 });
 
-const RoleCard = React.memo(function RoleCard({ role, onSelect }) {
+const RoleCard = React.memo(function RoleCard({ role, index, onSelect }) {
   const handleClick = useCallback(() => {
     onSelect(role.slug);
   }, [onSelect, role.slug]);
 
+  const cardStyle = useMemo(
+    () => ({ "--d": `${300 + index * 65}ms` }),
+    [index]
+  );
+
   return (
-    <div className="role-card-wrap">
+    <div className="role-card-wrap pilih-reveal" style={cardStyle}>
       <button
         type="button"
         className="role-card"
@@ -174,9 +179,9 @@ export default function PilihRolePage() {
 
   return (
     <div className="pilih-page">
-      <div className="pilih-container pilih-fade-in">
+      <div className="pilih-container">
         {/* Floating Header Bar (FigCraft 3141) */}
-        <header className="pilih-header">
+        <header className="pilih-header pilih-header-in" style={{ "--d": "0ms" }}>
           <Link to="/" className="pilih-brand" aria-label="Kembali ke Homepage SimuLab">
             <img src={logoWhite} alt="Logo SimuLab" width={36} height={36} />
             <span className="pilih-brand-text">SIMULAB</span>
@@ -194,16 +199,18 @@ export default function PilihRolePage() {
 
         {/* Heading (FigCraft 3208 & 3209) */}
         <section className="pilih-heading" aria-labelledby="pilih-role-heading">
-          <h1 id="pilih-role-heading" className="pilih-title">
+          <h1 id="pilih-role-heading" className="pilih-title pilih-reveal" style={{ "--d": "170ms" }}>
             Pilih Role
           </h1>
-          <p className="pilih-subtitle">Pilih satu role untuk memulai simulasi kerja.</p>
+          <p className="pilih-subtitle pilih-reveal" style={{ "--d": "240ms" }}>
+            Pilih satu role untuk memulai simulasi kerja.
+          </p>
         </section>
 
         {/* 8-Card Grid */}
         <main className="pilih-grid" aria-label="Daftar 8 role pekerjaan">
-          {ROLES.map((role) => (
-            <RoleCard key={role.slug} role={role} onSelect={handleSelectRole} />
+          {ROLES.map((role, index) => (
+            <RoleCard key={role.slug} role={role} index={index} onSelect={handleSelectRole} />
           ))}
         </main>
       </div>

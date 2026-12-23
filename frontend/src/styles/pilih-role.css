@@ -284,27 +284,47 @@
   opacity: 0.28;
 }
 
-/* Entrance fadeIn (Mentari standard) */
-@keyframes pilihFadeIn {
+/* ---------- Staggered Entrance (Lunix-style blur + rise) ---------- */
+@keyframes pilihHeaderIn {
   0% {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(-20px);
+    filter: blur(6px);
   }
   100% {
     opacity: 1;
     transform: none;
+    filter: none;
   }
 }
 
-.pilih-fade-in {
-  animation: pilihFadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+@keyframes pilihReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(42px) scale(0.97);
+    filter: blur(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+.pilih-header-in {
+  animation: pilihHeaderIn 850ms var(--ease-expo-out) var(--d, 0ms) both;
+}
+
+.pilih-reveal {
+  animation: pilihReveal 950ms var(--ease-expo-out) var(--d, 0ms) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .role-card,
   .role-card::before,
   .role-card__icon,
-  .pilih-fade-in {
+  .pilih-header-in,
+  .pilih-reveal {
     transition: none !important;
     animation: none !important;
   }
