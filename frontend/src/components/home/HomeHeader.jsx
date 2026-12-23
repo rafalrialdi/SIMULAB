@@ -93,37 +93,18 @@ const HomeHeader = React.memo(function HomeHeader({ isMobile, onAnchorClick }) {
         </button>
       </div>
 
-      {/* Refined mobile navigation drawer (no CTA button inside navbar) */}
+      {/* Refined mobile navigation drawer (no CTA button, no numbers, no arrows) */}
       <div className={`home-mobile-drawer ${drawerOpen ? "is-open" : ""}`.trim()}>
         <div className="home-mobile-drawer-inner">
           <nav className="home-mobile-nav-list" aria-label="Navigasi mobile">
-            {NAV_ITEMS.map((item, idx) => (
+            {NAV_ITEMS.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
                 className="home-mobile-nav-link"
                 onClick={(e) => handleMobileNav(e, item.href)}
               >
-                <span className="home-mobile-nav-left">
-                  <span className="home-mobile-nav-idx">{String(idx + 1).padStart(2, "0")}</span>
-                  <span className="home-mobile-nav-label">{item.label}</span>
-                </span>
-                <svg
-                  className="home-mobile-nav-arrow"
-                  width="16"
-                  height="16"
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
+                <span className="home-mobile-nav-label">{item.label}</span>
               </a>
             ))}
           </nav>
