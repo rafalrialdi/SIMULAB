@@ -214,8 +214,8 @@ export const PROCESS_STEPS = [
   {
     num: "03",
     title: "CV",
-    desc: "Tempel teks CV; AI membaca nama, pengalaman, dan skill.",
-    sub: "Teks CV · ekstraksi otomatis",
+    desc: "Unggah file CV; AI membaca nama, pengalaman, dan skill.",
+    sub: "Upload CV · ekstraksi otomatis",
     chip: "15% BOBOT",
     art: "chart",
     variant: "elevated",

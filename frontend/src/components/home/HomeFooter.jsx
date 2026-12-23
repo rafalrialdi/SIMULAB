@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { FaInstagram, FaTiktok, FaGithub } from "react-icons/fa";
+import { FaInstagram } from "react-icons/fa";
 import { ROLES, FOOTER_ROLE_SLUGS } from "../../data/roles.js";
 import { useInViewOnce } from "../../hooks/useHomepageMotion.js";
 import Reveal from "./Reveal.jsx";
@@ -47,21 +47,21 @@ const HomeFooter = React.memo(function HomeFooter({ isMobile, reducedMotion, onA
         external: !isMobile,
       },
       {
-        label: "@rafalsxc",
-        href: "https://www.instagram.com/rafalsxc/",
+        label: "@_refamldna",
+        href: "https://www.instagram.com/_refamldna/",
         icon: <FaInstagram size={16} aria-hidden="true" />,
         external: true,
       },
       {
-        label: "@rafalsxc",
-        href: "https://www.tiktok.com/@rafalsxc",
-        icon: <FaTiktok size={15} aria-hidden="true" />,
+        label: "@in.tz_",
+        href: "https://www.instagram.com/in.tz_/",
+        icon: <FaInstagram size={16} aria-hidden="true" />,
         external: true,
       },
       {
-        label: "rafalrialdi",
-        href: "https://github.com/rafalrialdi",
-        icon: <FaGithub size={16} aria-hidden="true" />,
+        label: "@rezkifp_",
+        href: "https://www.instagram.com/rezkifp_/",
+        icon: <FaInstagram size={16} aria-hidden="true" />,
         external: true,
       },
     ],
