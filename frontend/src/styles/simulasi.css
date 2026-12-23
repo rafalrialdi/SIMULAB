@@ -1459,14 +1459,24 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding: 24px 28px;
-  border-radius: 12px;
-  background: rgba(66, 165, 245, 0.12);
-  border: 1px solid rgba(66, 165, 245, 0.38);
-  box-shadow: 0 14px 32px -18px rgba(8, 24, 48, 0.72);
-  max-width: 440px;
+  gap: 12px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  max-width: 480px;
   width: 100%;
+}
+
+.sim-cv-selected-box .sim-attach-icon-box {
+  width: 58px;
+  height: 58px;
+  border-radius: 12px;
+  background: rgba(66, 165, 245, 0.16);
+  border: 1px solid rgba(66, 165, 245, 0.42);
+  font-size: 13px;
+  letter-spacing: 0.04em;
 }
 
 .sim-cv-file-name {
