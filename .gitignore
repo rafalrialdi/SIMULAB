@@ -35,12 +35,16 @@ graphify-out/
 *.figcraft
 /logo-simulab.png
 /AGENTS.md
+/aturanroomvoice.md
 /backend.md
 /desighomepage.md
 /design.md
 /finalscroptahap5.md
 /frontend.md
 /generatefrontend3tugas.md
+/herosection.md
 /interviewtahap4frontend.md
 /n8n.md
 /prd (2).md
+/section.md
+/tanstack-query.md
