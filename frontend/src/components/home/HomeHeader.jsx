@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { NAV_ITEMS } from "../../data/roles.js";
 import BrandMark from "./BrandMark.jsx";
-import CtaButton from "./CtaButton.jsx";
 
 const HomeHeader = React.memo(function HomeHeader({ isMobile, onAnchorClick }) {
   const [hidden, setHidden] = useState(false);
@@ -54,52 +53,7 @@ const HomeHeader = React.memo(function HomeHeader({ isMobile, onAnchorClick }) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
-  if (isMobile) {
-    return (
-      <header
-        className={`home-header-mobile ${hidden ? "is-hidden" : ""} ${
-          scrolled ? "is-scrolled" : ""
-        }`.trim()}
-      >
-        <div className="home-header-mobile-bar">
-          <a href="#home" className="home-brand-link" onClick={handleTopClick}>
-            <BrandMark compact />
-          </a>
-          <button
-            type="button"
-            className={`home-hamburger ${menuOpen ? "is-open" : ""}`.trim()}
-            aria-label={menuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
-            aria-expanded={menuOpen}
-            onClick={handleToggleMenu}
-          >
-            <span />
-            <span />
-          </button>
-        </div>
-        <div className={`home-mobile-drawer ${menuOpen ? "is-open" : ""}`.trim()}>
-          <div className="home-mobile-drawer-inner">
-            {NAV_ITEMS.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="home-mobile-nav-link"
-                onClick={(e) => handleMobileNav(e, item.href)}
-              >
-                {item.label}
-              </a>
-            ))}
-            <div style={{ paddingTop: "8px" }}>
-              <CtaButton
-                to="/pilih"
-                style={{ width: "100%", height: "52px" }}
-                onClick={() => setMenuOpen(false)}
-              />
-            </div>
-          </div>
-        </div>
-      </header>
-    );
-  }
+  const drawerOpen = isMobile && menuOpen;
 
   return (
     <header
@@ -107,29 +61,73 @@ const HomeHeader = React.memo(function HomeHeader({ isMobile, onAnchorClick }) {
         scrolled ? "is-scrolled" : ""
       }`.trim()}
     >
-      <div className="home-header-canvas">
-        <a
-          href="#home"
-          className="home-brand-link"
-          onClick={handleTopClick}
-          style={{ position: "absolute", left: "48px", top: "21px" }}
-        >
-          <BrandMark />
+      <div className="home-container home-header-inner">
+        <a href="#home" className="home-brand-link" onClick={handleTopClick}>
+          <BrandMark compact={isMobile} />
         </a>
 
-        <nav aria-label="Navigasi utama">
+        <nav className="home-nav-desktop" aria-label="Navigasi utama">
           {NAV_ITEMS.map((item) => (
             <a
               key={item.href}
               href={item.href}
               className="home-nav-link link-underline"
-              style={{ left: `${item.desktopX}px` }}
               onClick={(e) => onAnchorClick(e, item.href)}
             >
               {item.label}
             </a>
           ))}
         </nav>
+
+        <button
+          type="button"
+          className={`home-hamburger ${drawerOpen ? "is-open" : ""}`.trim()}
+          aria-label={drawerOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
+          aria-expanded={drawerOpen}
+          onClick={handleToggleMenu}
+        >
+          <span className="home-hamburger-bars" aria-hidden="true">
+            <span />
+            <span />
+          </span>
+        </button>
+      </div>
+
+      {/* Refined mobile navigation drawer (no CTA button inside navbar) */}
+      <div className={`home-mobile-drawer ${drawerOpen ? "is-open" : ""}`.trim()}>
+        <div className="home-mobile-drawer-inner">
+          <nav className="home-mobile-nav-list" aria-label="Navigasi mobile">
+            {NAV_ITEMS.map((item, idx) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="home-mobile-nav-link"
+                onClick={(e) => handleMobileNav(e, item.href)}
+              >
+                <span className="home-mobile-nav-left">
+                  <span className="home-mobile-nav-idx">{String(idx + 1).padStart(2, "0")}</span>
+                  <span className="home-mobile-nav-label">{item.label}</span>
+                </span>
+                <svg
+                  className="home-mobile-nav-arrow"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </a>
+            ))}
+          </nav>
+        </div>
       </div>
     </header>
   );

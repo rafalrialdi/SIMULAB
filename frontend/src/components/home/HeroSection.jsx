@@ -7,8 +7,10 @@ import Reveal from "./Reveal.jsx";
 import RoleIcon from "./RoleIcon.jsx";
 
 const STACK_SLOTS = ROLES.map((r) => r.stack);
+const STACK_BASE_W = 678;
+const STACK_BASE_H = 695;
 
-const HeroCardContent = React.memo(function HeroCardContent({ role, isMobile = false }) {
+const HeroCardContent = React.memo(function HeroCardContent({ role, compact = false }) {
   return (
     <>
       <div
@@ -22,20 +24,19 @@ const HeroCardContent = React.memo(function HeroCardContent({ role, isMobile = f
         }}
       />
 
-      {/* Index top-left */}
       <div
         style={{
           position: "relative",
           display: "flex",
           justifyContent: "space-between",
           alignItems: "flex-start",
-          padding: isMobile ? "18px 18px 0" : "22px 24px 0",
+          padding: compact ? "18px 18px 0" : "22px 24px 0",
         }}
       >
         <span
           style={{
             fontFamily: "var(--font-display)",
-            fontSize: isMobile ? "38px" : "48px",
+            fontSize: compact ? "38px" : "48px",
             lineHeight: 1,
             letterSpacing: "0.5px",
             color: "rgba(255,255,255,0.28)",
@@ -46,8 +47,8 @@ const HeroCardContent = React.memo(function HeroCardContent({ role, isMobile = f
         <span
           aria-hidden="true"
           style={{
-            width: isMobile ? "34px" : "40px",
-            height: isMobile ? "34px" : "40px",
+            width: compact ? "34px" : "40px",
+            height: compact ? "34px" : "40px",
             borderRadius: "50%",
             border: "1px solid rgba(66,165,245,0.5)",
             background: "rgba(66,165,245,0.14)",
@@ -57,15 +58,14 @@ const HeroCardContent = React.memo(function HeroCardContent({ role, isMobile = f
             flexShrink: 0,
           }}
         >
-          <RoleIcon art={role.art} size={isMobile ? 16 : 18} color="#42A5F5" />
+          <RoleIcon art={role.art} size={compact ? 16 : 18} color="#42A5F5" />
         </span>
       </div>
 
-      {/* Middle title + sub + pills */}
       <div
         style={{
           position: "relative",
-          padding: isMobile ? "24px 18px 0" : "66px 24px 0",
+          padding: compact ? "22px 18px 0" : "66px 24px 0",
           display: "flex",
           flexDirection: "column",
           gap: "8px",
@@ -74,9 +74,9 @@ const HeroCardContent = React.memo(function HeroCardContent({ role, isMobile = f
         <h3
           style={{
             fontFamily: "var(--font-body)",
-            fontSize: isMobile ? "18px" : "22px",
+            fontSize: compact ? "18px" : "22px",
             fontWeight: 700,
-            lineHeight: isMobile ? "22px" : "28px",
+            lineHeight: compact ? "22px" : "28px",
             letterSpacing: "-0.4px",
             color: "#FFFFFF",
           }}
@@ -86,7 +86,7 @@ const HeroCardContent = React.memo(function HeroCardContent({ role, isMobile = f
         <p
           style={{
             fontFamily: "var(--font-body)",
-            fontSize: isMobile ? "12px" : "13px",
+            fontSize: compact ? "12px" : "13px",
             lineHeight: "18px",
             color: "rgba(255,255,255,0.68)",
           }}
@@ -117,13 +117,12 @@ const HeroCardContent = React.memo(function HeroCardContent({ role, isMobile = f
         </div>
       </div>
 
-      {/* Bottom footer note + arrow */}
       <div
         style={{
           position: "absolute",
-          left: isMobile ? "18px" : "24px",
-          right: isMobile ? "18px" : "24px",
-          bottom: isMobile ? "16px" : "20px",
+          left: compact ? "18px" : "24px",
+          right: compact ? "18px" : "24px",
+          bottom: compact ? "16px" : "20px",
           paddingTop: "12px",
           borderTop: "1px solid rgba(255,255,255,0.12)",
           display: "flex",
@@ -135,7 +134,7 @@ const HeroCardContent = React.memo(function HeroCardContent({ role, isMobile = f
         <span
           style={{
             fontFamily: "var(--font-body)",
-            fontSize: isMobile ? "11px" : "12px",
+            fontSize: compact ? "11px" : "12px",
             lineHeight: "16px",
             color: "rgba(255,255,255,0.52)",
           }}
@@ -164,24 +163,44 @@ const HeroCardContent = React.memo(function HeroCardContent({ role, isMobile = f
 });
 
 const HeroSection = React.memo(function HeroSection({
-  k = 1,
   viewportHeight = 900,
-  isMobile,
-  reducedMotion,
+  isTabletOrBelow = false,
+  reducedMotion = false,
 }) {
   const navigate = useNavigate();
   const [stackRef, stackVisible] = useInViewOnce(0.05, reducedMotion);
+  const stackOuterRef = useRef(null);
+  const [stackBoxW, setStackBoxW] = useState(620);
 
-  // Order stores role indices from back (0) to front (7)
   const [order, setOrder] = useState(() => ROLES.map((_, idx) => idx));
-  // Per-card status: "entering" | "idle" | "dragging" | "returning-idle" | "thrown" | "hidden-reset" | "reentering"
   const [cardPhase, setCardPhase] = useState(() => ({}));
-  const [dragState, setDragState] = useState(null); // { roleIdx, x, y }
-  const [throwVector, setThrowVector] = useState(null); // { roleIdx, dx, dy, x, y, rot }
+  const [dragState, setDragState] = useState(null);
+  const [throwVector, setThrowVector] = useState(null);
   const [entranceDone, setEntranceDone] = useState(reducedMotion);
 
   const dragRef = useRef(null);
   const timersRef = useRef([]);
+
+  useEffect(() => {
+    if (isTabletOrBelow) return undefined;
+    const el = stackOuterRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return undefined;
+
+    const updateW = () => {
+      const w = el.clientWidth;
+      if (w > 0) setStackBoxW(w);
+    };
+    updateW();
+
+    const ro = new ResizeObserver(updateW);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [isTabletOrBelow]);
+
+  const stackScale = useMemo(() => {
+    const availH = Math.max(360, viewportHeight - 235);
+    return Math.min(1, Math.max(0.56, Math.min(stackBoxW / STACK_BASE_W, availH / STACK_BASE_H)));
+  }, [stackBoxW, viewportHeight]);
 
   const clearAllTimers = useCallback(() => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -212,7 +231,7 @@ const HeroSection = React.memo(function HeroSection({
 
   const handlePointerDown = useCallback(
     (e, roleIdx) => {
-      if (reducedMotion || isMobile) return;
+      if (reducedMotion || isTabletOrBelow) return;
       if (e.button !== 0 && e.pointerType === "mouse") return;
       const phase = cardPhase[roleIdx];
       if (phase === "thrown" || phase === "hidden-reset" || phase === "reentering") return;
@@ -224,34 +243,34 @@ const HeroSection = React.memo(function HeroSection({
         pointerId: e.pointerId,
         startX: e.clientX,
         startY: e.clientY,
-        lastX: e.clientX,
-        lastY: e.clientY,
         samples: [{ x: e.clientX, y: e.clientY, t: now }],
         moved: false,
       };
       setDragState({ roleIdx, x: 0, y: 0 });
       setCardPhase((prev) => ({ ...prev, [roleIdx]: "dragging" }));
     },
-    [cardPhase, reducedMotion, isMobile]
+    [cardPhase, reducedMotion, isTabletOrBelow]
   );
 
-  const handlePointerMove = useCallback((e) => {
-    const d = dragRef.current;
-    if (!d || d.pointerId !== e.pointerId) return;
-    const dx = e.clientX - d.startX;
-    const dy = e.clientY - d.startY;
-    if (Math.hypot(dx, dy) > 6) d.moved = true;
-    d.lastX = e.clientX;
-    d.lastY = e.clientY;
+  const handlePointerMove = useCallback(
+    (e) => {
+      const d = dragRef.current;
+      if (!d || d.pointerId !== e.pointerId) return;
+      const inv = 1 / Math.max(0.5, stackScale);
+      const dx = (e.clientX - d.startX) * inv;
+      const dy = (e.clientY - d.startY) * inv;
+      if (Math.hypot(dx, dy) > 6) d.moved = true;
 
-    const now = performance.now();
-    d.samples.push({ x: e.clientX, y: e.clientY, t: now });
-    const cutoff = now - 100;
-    while (d.samples.length > 1 && d.samples[0].t < cutoff) {
-      d.samples.shift();
-    }
-    setDragState({ roleIdx: d.roleIdx, x: dx, y: dy });
-  }, []);
+      const now = performance.now();
+      d.samples.push({ x: e.clientX, y: e.clientY, t: now });
+      const cutoff = now - 100;
+      while (d.samples.length > 1 && d.samples[0].t < cutoff) {
+        d.samples.shift();
+      }
+      setDragState({ roleIdx: d.roleIdx, x: dx, y: dy });
+    },
+    [stackScale]
+  );
 
   const handlePointerUp = useCallback(
     (e, role) => {
@@ -260,8 +279,9 @@ const HeroSection = React.memo(function HeroSection({
       dragRef.current = null;
       const { roleIdx, startX, startY, samples, moved } = d;
 
-      const x = e.clientX - startX;
-      const y = e.clientY - startY;
+      const inv = 1 / Math.max(0.5, stackScale);
+      const x = (e.clientX - startX) * inv;
+      const y = (e.clientY - startY) * inv;
       const dist = Math.hypot(x, y);
 
       if (!moved && dist < 8) {
@@ -274,8 +294,8 @@ const HeroSection = React.memo(function HeroSection({
       const first = samples[0];
       const last = samples[samples.length - 1];
       const dt = Math.max(16, last.t - first.t);
-      const vx = (last.x - first.x) / dt;
-      const vy = (last.y - first.y) / dt;
+      const vx = ((last.x - first.x) * inv) / dt;
+      const vy = ((last.y - first.y) * inv) / dt;
       const speed = Math.hypot(vx, vy);
 
       setDragState(null);
@@ -296,7 +316,6 @@ const HeroSection = React.memo(function HeroSection({
       setThrowVector({ roleIdx, dx: dirX, dy: dirY, x, y, rot });
       setCardPhase((prev) => ({ ...prev, [roleIdx]: "thrown" }));
 
-      // 280ms: move card to back of stack
       schedule(() => {
         setOrder((prev) => {
           const rest = prev.filter((item) => item !== roleIdx);
@@ -304,396 +323,187 @@ const HeroSection = React.memo(function HeroSection({
         });
       }, 280);
 
-      // 1150ms: snap to hidden entry point
       schedule(() => {
         setCardPhase((prev) => ({ ...prev, [roleIdx]: "hidden-reset" }));
         setThrowVector((prev) => (prev?.roleIdx === roleIdx ? null : prev));
       }, 1150);
 
-      // 1210ms: smoothly return to slot
       schedule(() => {
         setCardPhase((prev) => ({ ...prev, [roleIdx]: "reentering" }));
       }, 1210);
 
-      // 2610ms: settle back to idle
       schedule(() => {
         setCardPhase((prev) => ({ ...prev, [roleIdx]: "idle" }));
       }, 2610);
     },
-    [handleCardClick, schedule]
+    [handleCardClick, schedule, stackScale]
   );
 
   const factsList = useMemo(() => HERO_FACTS, []);
 
-  // ---------- MOBILE LAYOUT (fluid clamp, order: title -> CTA -> cards -> facts) ----------
-  if (isMobile) {
-    return (
-      <section
-        id="home"
-        style={{
-          position: "relative",
-          width: "100%",
-          background: "var(--bg-default)",
-          paddingTop: "calc(60px + clamp(1.5rem, 5vw, 2.5rem))",
-          paddingBottom: "clamp(2rem, 6vw, 3rem)",
-          paddingInline: "clamp(1rem, 5vw, 2rem)",
-          overflow: "hidden",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: "clamp(1.25rem, 4vw, 2rem)",
-            maxWidth: "600px",
-            marginInline: "auto",
-          }}
-        >
-          {/* 1. Headline (locked 3 lines) */}
-          <h1
-            style={{
-              fontFamily: "var(--font-display)",
-              fontWeight: 400,
-              letterSpacing: "-1px",
-              color: "#FFFFFF",
-              textAlign: "left",
-            }}
-          >
-            <span style={{ display: "block", fontSize: "clamp(4.2rem, 22vw, 6.2rem)", lineHeight: 0.92 }}>
-              SIMULASI
-            </span>
-            <span style={{ display: "block", fontSize: "clamp(5.2rem, 27vw, 7.6rem)", lineHeight: 0.88 }}>
-              KERJA
-            </span>
-            <span
-              style={{
-                display: "block",
-                fontSize: "clamp(3.2rem, 16.5vw, 4.8rem)",
-                lineHeight: 0.95,
-                color: "var(--text-tertiary)",
-              }}
-            >
-              BERBASIS AI
-            </span>
-          </h1>
-
-          {/* 2. Primary CTA */}
-          <div>
-            <CtaButton to="/pilih" />
-          </div>
-
-          {/* 3. Role cards preview (horizontal scroll-snap stack on mobile) */}
-          <div
-            className="mobile-card-strip"
-            style={{
-              display: "flex",
-              gap: "14px",
-              overflowX: "auto",
-              scrollSnapType: "x mandatory",
-              paddingBottom: "8px",
-              marginInline: "calc(clamp(1rem, 5vw, 2rem) * -1)",
-              paddingInline: "clamp(1rem, 5vw, 2rem)",
-            }}
-          >
-            {ROLES.map((role) => (
-              <button
-                key={role.slug}
-                type="button"
-                onClick={() => handleCardClick(role)}
-                style={{
-                  position: "relative",
-                  flex: "0 0 250px",
-                  height: "240px",
-                  borderRadius: "25px",
-                  background: "var(--bg-paper)",
-                  border: "1px solid var(--border)",
-                  overflow: "hidden",
-                  textAlign: "left",
-                  padding: 0,
-                  scrollSnapAlign: "start",
-                }}
-              >
-                <HeroCardContent role={role} isMobile />
-              </button>
-            ))}
-          </div>
-
-          {/* 4. Strip 4 facts */}
-          <div
-            style={{
-              borderTop: "1px solid var(--divider)",
-              paddingTop: "20px",
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              gap: "18px 14px",
-            }}
-          >
-            {factsList.map((fact) => (
-              <div key={fact.label}>
-                <p
-                  style={{
-                    fontFamily: "var(--font-body)",
-                    fontSize: "15px",
-                    fontWeight: 700,
-                    lineHeight: "20px",
-                    color: "#FFFFFF",
-                  }}
-                >
-                  {fact.label}
-                </p>
-                <p
-                  style={{
-                    marginTop: "4px",
-                    fontFamily: "var(--font-body)",
-                    fontSize: "12px",
-                    lineHeight: "17px",
-                    color: "var(--text-tertiary)",
-                  }}
-                >
-                  {fact.sub}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-    );
-  }
-
-  // ---------- DESKTOP LAYOUT (FigCraft 6136 1440 canvas + Lunix one-screen fit) ----------
-  const safeK = Math.max(0.5, k);
-  const tinggiA = Math.min(1100, Math.max(700, Math.round(viewportHeight / safeK)));
-  const heroScale = Math.min(1, Math.max(0.7, (tinggiA - 245) / 778));
-  const contentTop = tinggiA >= 1080 ? 140 : 108;
-  const factsLineY = tinggiA >= 1080 ? 950 : tinggiA - 108;
-  const factsTop = factsLineY + 22;
-
   return (
-    <section
-      id="home"
-      className="home-section"
-      style={{
-        "--design-h": `${tinggiA}px`,
-        background: "var(--bg-default)",
-      }}
-    >
-      <div className="home-canvas hero-short-pad">
-        {/* Left column: Locked 3-line display headline + CTA (scaled cleanly for single-screen fit) */}
-        <div
-          style={{
-            position: "absolute",
-            left: "48px",
-            top: `${contentTop}px`,
-            width: "660px",
-            height: "778px",
-            transform: `scale(${heroScale})`,
-            transformOrigin: "left top",
-          }}
-        >
-          <h1
-            style={{
-              margin: 0,
-              fontFamily: "var(--font-display)",
-              fontWeight: 400,
-              color: "#FFFFFF",
-            }}
-          >
-            <Reveal delay={0} threshold={0.05} reducedMotion={reducedMotion}>
-              <span
-                style={{
-                  display: "block",
-                  fontSize: "222px",
-                  lineHeight: "222px",
-                  letterSpacing: "-2px",
-                }}
-              >
-                SIMULASI
-              </span>
+    <section id="home" className="home-hero">
+      <div className="home-container home-hero-inner">
+        <div className="home-hero-grid">
+          {/* Column 1: Locked 3-line display headline + CTA in normal flow */}
+          <div className="home-hero-copy">
+            <h1 className="home-hero-title">
+              <Reveal delay={0} threshold={0.05} reducedMotion={reducedMotion}>
+                <span className="home-hero-line1">SIMULASI</span>
+              </Reveal>
+              <Reveal delay={100} threshold={0.05} reducedMotion={reducedMotion}>
+                <span className="home-hero-line2">KERJA</span>
+              </Reveal>
+              <Reveal delay={200} threshold={0.05} reducedMotion={reducedMotion}>
+                <span className="home-hero-line3">BERBASIS AI</span>
+              </Reveal>
+            </h1>
+
+            <Reveal delay={280} threshold={0.05} reducedMotion={reducedMotion}>
+              <CtaButton to="/pilih" />
             </Reveal>
-            <Reveal delay={100} threshold={0.05} reducedMotion={reducedMotion}>
-              <span
-                style={{
-                  display: "block",
-                  fontSize: "291px",
-                  lineHeight: "291px",
-                  letterSpacing: "-3px",
-                }}
-              >
-                KERJA
-              </span>
-            </Reveal>
-            <Reveal delay={200} threshold={0.05} reducedMotion={reducedMotion}>
-              <span
-                style={{
-                  display: "block",
-                  fontSize: "176px",
-                  lineHeight: "176px",
-                  letterSpacing: "-2px",
-                  color: "var(--text-tertiary)",
-                }}
-              >
-                BERBASIS AI
-              </span>
-            </Reveal>
-          </h1>
+          </div>
 
-          {/* Primary CTA button (FigCraft 6136 proportions) */}
-          <Reveal
-            delay={280}
-            threshold={0.05}
-            reducedMotion={reducedMotion}
-            style={{ position: "absolute", left: "0px", top: "722px" }}
-          >
-            <CtaButton to="/pilih" />
-          </Reveal>
-        </div>
-
-        {/* Right column: 8 interactive stacked role cards (Lunix drag/throw) */}
-        <div
-          ref={stackRef}
-          aria-label="Tumpukan 8 kartu role SimuLab"
-          style={{
-            position: "absolute",
-            left: "714px",
-            top: `${contentTop - 8}px`,
-            width: "678px",
-            height: "695px",
-            transform: `scale(${heroScale})`,
-            transformOrigin: "right top",
-          }}
-        >
-          {order.map((roleIdx, slotIdx) => {
-            const role = ROLES[roleIdx];
-            const slot = STACK_SLOTS[slotIdx];
-            const explicitPhase = cardPhase[roleIdx];
-            const isDragging = dragState?.roleIdx === roleIdx;
-            const isThrown = throwVector?.roleIdx === roleIdx && explicitPhase === "thrown";
-
-            let className = "hero-stack-card";
-            let style = {
-              left: `${slot.x}px`,
-              top: `${slot.y}px`,
-              width: `${slot.w}px`,
-              height: `${slot.h}px`,
-              zIndex: slotIdx + 1,
-            };
-
-            if (explicitPhase === "dragging" && isDragging) {
-              className += " is-dragging";
-              const rot = Math.max(-14, Math.min(14, 0.03 * dragState.x));
-              style.transform = `translate(${dragState.x}px, ${dragState.y}px) rotate(${rot}deg) scale(1.03)`;
-            } else if (isThrown) {
-              className += " is-thrown";
-              style.opacity = 0;
-              style.transform = `translate(${throwVector.x + 2400 * throwVector.dx}px, ${
-                throwVector.y + 2400 * throwVector.dy
-              }px) rotate(${throwVector.rot + 30 * throwVector.dx}deg)`;
-            } else if (explicitPhase === "hidden-reset") {
-              className += " is-hidden-reset";
-            } else if (explicitPhase === "reentering") {
-              className += " is-reentering";
-            } else if (explicitPhase === "returning-idle") {
-              className += " is-returning-idle";
-            } else if (entranceDone || explicitPhase === "idle") {
-              className += " is-idle";
-            } else if (stackVisible) {
-              const delay = 150 + (7 - slotIdx) * 110;
-              className += " is-entering";
-              style.transition = `transform 1300ms cubic-bezier(0.2,1.15,0.35,1) ${delay}ms, opacity 700ms ease ${delay}ms`;
-            }
-
-            return (
+          {/* Column 2: 8 Interactive Role Cards */}
+          <div className="home-hero-stack-outer" ref={stackOuterRef}>
+            {isTabletOrBelow ? (
+              <div className="mobile-card-strip" aria-label="Daftar 8 role SimuLab">
+                {ROLES.map((role) => (
+                  <button
+                    key={role.slug}
+                    type="button"
+                    onClick={() => handleCardClick(role)}
+                    style={{
+                      position: "relative",
+                      flex: "0 0 256px",
+                      height: "242px",
+                      borderRadius: "25px",
+                      background: "var(--bg-paper)",
+                      border: "1px solid var(--border)",
+                      overflow: "hidden",
+                      textAlign: "left",
+                      padding: 0,
+                      scrollSnapAlign: "start",
+                    }}
+                  >
+                    <HeroCardContent role={role} compact />
+                  </button>
+                ))}
+              </div>
+            ) : (
               <div
-                key={role.slug}
-                role="button"
-                tabIndex={0}
-                aria-label={`Mulai simulasi ${role.name}`}
-                className={className}
-                style={style}
-                onPointerDown={(e) => handlePointerDown(e, roleIdx)}
-                onPointerMove={handlePointerMove}
-                onPointerUp={(e) => handlePointerUp(e, role)}
-                onPointerCancel={(e) => handlePointerUp(e, role)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    handleCardClick(role);
-                  }
+                ref={stackRef}
+                className="home-hero-stack-stage"
+                aria-label="Tumpukan 8 kartu role SimuLab"
+                style={{
+                  width: `${Math.round(STACK_BASE_W * stackScale)}px`,
+                  height: `${Math.round(STACK_BASE_H * stackScale)}px`,
                 }}
               >
-                <HeroCardContent role={role} />
+                <div
+                  className="home-hero-stack-canvas"
+                  style={{ transform: `scale(${stackScale})` }}
+                >
+                  {order.map((roleIdx, slotIdx) => {
+                    const role = ROLES[roleIdx];
+                    const slot = STACK_SLOTS[slotIdx];
+                    const explicitPhase = cardPhase[roleIdx];
+                    const isDragging = dragState?.roleIdx === roleIdx;
+                    const isThrown =
+                      throwVector?.roleIdx === roleIdx && explicitPhase === "thrown";
+
+                    let className = "hero-stack-card";
+                    const style = {
+                      left: `${slot.x}px`,
+                      top: `${slot.y}px`,
+                      width: `${slot.w}px`,
+                      height: `${slot.h}px`,
+                      zIndex: slotIdx + 1,
+                    };
+
+                    if (explicitPhase === "dragging" && isDragging) {
+                      className += " is-dragging";
+                      const rot = Math.max(-14, Math.min(14, 0.03 * dragState.x));
+                      style.transform = `translate(${dragState.x}px, ${dragState.y}px) rotate(${rot}deg) scale(1.03)`;
+                    } else if (isThrown) {
+                      className += " is-thrown";
+                      style.opacity = 0;
+                      style.transform = `translate(${throwVector.x + 2400 * throwVector.dx}px, ${
+                        throwVector.y + 2400 * throwVector.dy
+                      }px) rotate(${throwVector.rot + 30 * throwVector.dx}deg)`;
+                    } else if (explicitPhase === "hidden-reset") {
+                      className += " is-hidden-reset";
+                    } else if (explicitPhase === "reentering") {
+                      className += " is-reentering";
+                    } else if (explicitPhase === "returning-idle") {
+                      className += " is-returning-idle";
+                    } else if (entranceDone || explicitPhase === "idle") {
+                      className += " is-idle";
+                    } else if (stackVisible) {
+                      const delay = 150 + (7 - slotIdx) * 110;
+                      className += " is-entering";
+                      style.transition = `transform 1300ms cubic-bezier(0.2,1.15,0.35,1) ${delay}ms, opacity 700ms ease ${delay}ms`;
+                    }
+
+                    return (
+                      <div
+                        key={role.slug}
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`Mulai simulasi ${role.name}`}
+                        className={className}
+                        style={style}
+                        onPointerDown={(e) => handlePointerDown(e, roleIdx)}
+                        onPointerMove={handlePointerMove}
+                        onPointerUp={(e) => handlePointerUp(e, role)}
+                        onPointerCancel={(e) => handlePointerUp(e, role)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            handleCardClick(role);
+                          }
+                        }}
+                      >
+                        <HeroCardContent role={role} />
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
-            );
-          })}
+            )}
+          </div>
         </div>
 
-        {/* Bottom strip: divider + 4 facts */}
-        <div
-          aria-hidden="true"
-          style={{
-            position: "absolute",
-            left: "48px",
-            top: `${factsLineY}px`,
-            width: "1344px",
-            height: "1px",
-            background: "var(--divider)",
-          }}
-        />
-        {factsList.map((fact, idx) => (
-          <Reveal
-            key={fact.label}
-            delay={300 + idx * 90}
-            threshold={0.05}
-            reducedMotion={reducedMotion}
-            style={{
-              position: "absolute",
-              left: `${48 + idx * 341}px`,
-              top: `${factsTop}px`,
-              width: "321px",
-            }}
-          >
-            <div className="hero-fact-item">
-              <div style={{ display: "flex", alignItems: "center" }}>
-                <span className="hero-fact-dot-wrap" aria-hidden="true">
-                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-                    <circle cx="9" cy="9" r="8" fill="rgba(66,165,245,0.2)" />
-                    <path
-                      d="M5.5 9.2L7.8 11.5L12.5 6.8"
-                      stroke="#42A5F5"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </span>
-                <span
-                  className="hero-fact-title"
-                  style={{
-                    fontFamily: "var(--font-body)",
-                    fontSize: "20px",
-                    fontWeight: 700,
-                    lineHeight: "26px",
-                    letterSpacing: "-0.4px",
-                    color: "#FFFFFF",
-                  }}
-                >
-                  {fact.label}
-                </span>
+        {/* Bottom 4 Facts strip — normal flow, NEVER overlaps CTA */}
+        <div className="home-hero-facts">
+          {factsList.map((fact, idx) => (
+            <Reveal
+              key={fact.label}
+              delay={300 + idx * 90}
+              threshold={0.05}
+              reducedMotion={reducedMotion}
+            >
+              <div className="hero-fact-item">
+                <div className="hero-fact-head">
+                  <span className="hero-fact-dot-wrap" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 18 18" fill="none">
+                      <circle cx="9" cy="9" r="8" fill="rgba(66,165,245,0.2)" />
+                      <path
+                        d="M5.5 9.2L7.8 11.5L12.5 6.8"
+                        stroke="#42A5F5"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+                  <span className="hero-fact-title">{fact.label}</span>
+                </div>
+                <p className="hero-fact-sub">{fact.sub}</p>
               </div>
-              <p
-                style={{
-                  marginTop: "6px",
-                  fontFamily: "var(--font-body)",
-                  fontSize: "13px",
-                  lineHeight: "18px",
-                  color: "var(--text-tertiary)",
-                }}
-              >
-                {fact.sub}
-              </p>
-            </div>
-          </Reveal>
-        ))}
+            </Reveal>
+          ))}
+        </div>
       </div>
     </section>
   );

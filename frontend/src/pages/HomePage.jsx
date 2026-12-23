@@ -1,5 +1,5 @@
-import React, { useCallback, useMemo } from "react";
-import { useViewportScale, useReducedMotion } from "../hooks/useHomepageMotion.js";
+import React, { useCallback } from "react";
+import { useViewportInfo, useReducedMotion } from "../hooks/useHomepageMotion.js";
 import HomeHeader from "../components/home/HomeHeader.jsx";
 import HeroSection from "../components/home/HeroSection.jsx";
 import StatsSection from "../components/home/StatsSection.jsx";
@@ -12,15 +12,8 @@ import HomeFooter from "../components/home/HomeFooter.jsx";
 import "../styles/homepage.css";
 
 export default function HomePage() {
-  const { k, isMobile, viewportHeight } = useViewportScale();
+  const { width, height, isMobile, isTabletOrBelow } = useViewportInfo();
   const reducedMotion = useReducedMotion();
-
-  const rootStyle = useMemo(
-    () => ({
-      "--k": k,
-    }),
-    [k]
-  );
 
   const handleAnchorClick = useCallback((e, href) => {
     if (!href?.startsWith("#")) return;
@@ -32,20 +25,20 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div className="home-page" style={rootStyle}>
+    <div className="home-page">
       <HomeHeader isMobile={isMobile} onAnchorClick={handleAnchorClick} />
       <main>
         <HeroSection
-          k={k}
-          viewportHeight={viewportHeight}
-          isMobile={isMobile}
+          viewportWidth={width}
+          viewportHeight={height}
+          isTabletOrBelow={isTabletOrBelow}
           reducedMotion={reducedMotion}
         />
         <StatsSection isMobile={isMobile} reducedMotion={reducedMotion} />
-        <AboutSection isMobile={isMobile} reducedMotion={reducedMotion} />
-        <ScoringSection isMobile={isMobile} reducedMotion={reducedMotion} />
-        <ProcessSection k={k} isMobile={isMobile} reducedMotion={reducedMotion} />
-        <ExamplesSection k={k} isMobile={isMobile} reducedMotion={reducedMotion} />
+        <AboutSection isTabletOrBelow={isTabletOrBelow} reducedMotion={reducedMotion} />
+        <ScoringSection isTabletOrBelow={isTabletOrBelow} reducedMotion={reducedMotion} />
+        <ProcessSection isTabletOrBelow={isTabletOrBelow} reducedMotion={reducedMotion} />
+        <ExamplesSection isMobile={isMobile} reducedMotion={reducedMotion} />
         <FinalCtaSection isMobile={isMobile} reducedMotion={reducedMotion} />
       </main>
       <HomeFooter

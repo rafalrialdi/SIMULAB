@@ -12,12 +12,11 @@ const AboutPanelContent = React.memo(function AboutPanelContent() {
       style={{
         position: "relative",
         width: "100%",
-        height: "100%",
         borderRadius: "25px",
         background: "var(--bg-paper)",
         border: "1px solid var(--border)",
         overflow: "hidden",
-        padding: "36px 32px 28px",
+        padding: "clamp(1.5rem, 2.6vw, 2.25rem) clamp(1.25rem, 2.2vw, 2rem) clamp(1.5rem, 2.4vw, 2rem)",
         display: "flex",
         flexDirection: "column",
         boxShadow: "0 0 5px -1.5px rgba(0,0,0,0.3)",
@@ -43,13 +42,13 @@ const AboutPanelContent = React.memo(function AboutPanelContent() {
           lineHeight: "16px",
           letterSpacing: "1.2px",
           color: "var(--text-tertiary)",
-          marginBottom: "22px",
+          marginBottom: "20px",
         }}
       >
         INDIKATOR TAHAP
       </p>
 
-      <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: "12px" }}>
+      <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: "10px" }}>
         {ABOUT_STAGES.map((stage) => (
           <div
             key={stage.num}
@@ -112,8 +111,8 @@ const AboutPanelContent = React.memo(function AboutPanelContent() {
       <div
         style={{
           position: "relative",
-          marginTop: "32px",
-          padding: "24px",
+          marginTop: "28px",
+          padding: "20px 22px",
           borderRadius: "10px",
           background: "var(--primary-soft)",
           display: "flex",
@@ -129,7 +128,7 @@ const AboutPanelContent = React.memo(function AboutPanelContent() {
         </p>
         <p
           style={{
-            marginTop: "12px",
+            marginTop: "10px",
             fontSize: "12px",
             fontWeight: 700,
             lineHeight: "18px",
@@ -144,7 +143,8 @@ const AboutPanelContent = React.memo(function AboutPanelContent() {
       <p
         style={{
           position: "relative",
-          marginTop: "24px",
+          marginTop: "20px",
+          paddingBottom: "18px",
           fontSize: "14px",
           lineHeight: "22px",
           color: "var(--text-tertiary)",
@@ -156,15 +156,15 @@ const AboutPanelContent = React.memo(function AboutPanelContent() {
   );
 });
 
-const AboutSection = React.memo(function AboutSection({ isMobile, reducedMotion }) {
+const AboutSection = React.memo(function AboutSection({ isTabletOrBelow, reducedMotion }) {
   const words = useMemo(() => STATEMENT.split(" "), []);
   const quoteRef = useRef(null);
-  const [revealCount, setRevealCount] = useState(reducedMotion ? words.length : 0);
-  const [dividerRef, dividerVisible] = useInViewOnce(0.5, reducedMotion);
+  const [revealCount, setRevealCount] = useState(0);
+  const [dividerRef, dividerVisible] = useInViewOnce(0.35, reducedMotion);
   const [panelRef, panelVisible] = useInViewOnce(0.2, reducedMotion);
 
   useEffect(() => {
-    if (reducedMotion || isMobile) return undefined;
+    if (reducedMotion || isTabletOrBelow) return undefined;
 
     let rafId = 0;
     const update = () => {
@@ -190,287 +190,116 @@ const AboutSection = React.memo(function AboutSection({ isMobile, reducedMotion 
       window.removeEventListener("resize", onScroll);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, [words.length, reducedMotion, isMobile]);
+  }, [words.length, reducedMotion, isTabletOrBelow]);
 
-  const effectiveRevealCount = reducedMotion || isMobile ? words.length : revealCount;
+  const effectiveRevealCount = reducedMotion || isTabletOrBelow ? words.length : revealCount;
 
-  if (isMobile) {
-    return (
-      <section
-        id="tentang"
-        style={{
-          background: "var(--bg-default)",
-          paddingBlock: "clamp(3rem, 10vw, 4.5rem)",
-          paddingInline: "clamp(1rem, 5vw, 2rem)",
-        }}
-      >
-        <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
-          <p
-            style={{
-              fontFamily: "var(--font-body)",
-              fontSize: "clamp(1.5rem, 6.8vw, 2.2rem)",
-              fontWeight: 700,
-              lineHeight: 1.3,
-              letterSpacing: "-0.8px",
-              color: "#FFFFFF",
-              textIndent: "36px",
-              position: "relative",
-            }}
-          >
+  return (
+    <section id="tentang" className="about-section">
+      <div className="home-container about-grid">
+        {/* Left copy column */}
+        <div className="about-copy">
+          <div className="about-quote-wrap">
             <svg
-              width="28"
-              height="18"
+              className="about-quote-icon"
               viewBox="0 0 40 25"
               fill="#42A5F5"
               aria-hidden="true"
-              style={{ position: "absolute", left: 0, top: "6px" }}
             >
               <path d="M0 25 V13 C0 6 4 1 11 0 L12 4 C8 5 6 8 6 11 H12 V25 Z M20 25 V13 C20 6 24 1 31 0 L32 4 C28 5 26 8 26 11 H32 V25 Z" />
             </svg>
-            {STATEMENT}
-          </p>
 
-          <p style={{ fontSize: "15px", lineHeight: "24px", color: "var(--text-secondary)" }}>
-            Tidak ada akun, tidak ada database. Seluruh jawaban, CV, dan transkrip hidup di halaman
-            ini saja dan hilang saat kamu keluar.
-          </p>
+            <p ref={quoteRef} className="about-statement">
+              {words.map((word, idx) => (
+                <span
+                  key={idx}
+                  style={{
+                    color: idx < effectiveRevealCount ? "#FFFFFF" : "rgba(255,255,255,0.2)",
+                    transition: "color 300ms ease",
+                  }}
+                >
+                  {word}
+                  {idx < words.length - 1 ? " " : ""}
+                </span>
+              ))}
+            </p>
+          </div>
 
-          <div style={{ width: "100%" }}>
+          <Reveal delay={0} threshold={0.15} reducedMotion={reducedMotion}>
+            <p className="about-paragraph">
+              Tidak ada akun, tidak ada database. Seluruh jawaban, CV, dan transkrip hidup di
+              halaman ini saja dan hilang saat kamu keluar.
+            </p>
+          </Reveal>
+
+          <div
+            ref={dividerRef}
+            className={`about-divider ${dividerVisible ? "is-visible" : ""}`.trim()}
+          />
+        </div>
+
+        {/* Right visual mock panel + floating score card */}
+        <div className="about-panel-col">
+          <div
+            ref={panelRef}
+            className={`about-panel-wrap ${panelVisible ? "is-visible" : ""}`.trim()}
+          >
             <AboutPanelContent />
           </div>
 
-          <div
-            style={{
-              alignSelf: "flex-end",
-              width: "240px",
-              height: "96px",
-              borderRadius: "16px",
-              background: "var(--bg-default)",
-              border: "1px solid var(--primary)",
-              padding: "16px 20px",
-              boxShadow: "0 12px 32px -8px rgba(0,0,0,0.5)",
-            }}
-          >
-            <p
-              style={{
-                fontSize: "10px",
-                fontWeight: 700,
-                letterSpacing: "1.2px",
-                color: "var(--text-tertiary)",
-              }}
-            >
-              SKOR KECOCOKAN
-            </p>
-            <div style={{ display: "flex", alignItems: "center", gap: "14px", marginTop: "4px" }}>
-              <span
+          <Reveal delay={150} threshold={0.15} reducedMotion={reducedMotion}>
+            <div className="about-score-chip">
+              <p
                 style={{
-                  fontFamily: "var(--font-num)",
-                  fontSize: "38px",
-                  fontWeight: 600,
-                  lineHeight: 1.1,
-                  letterSpacing: "-2px",
+                  fontSize: "10px",
+                  fontWeight: 700,
+                  lineHeight: "14px",
+                  letterSpacing: "1.2px",
+                  color: "var(--text-tertiary)",
                 }}
               >
-                78%
-              </span>
-              <div style={{ flex: 1 }}>
-                <div
+                SKOR KECOCOKAN
+              </p>
+              <div style={{ display: "flex", alignItems: "center", gap: "12px", marginTop: "4px" }}>
+                <span
                   style={{
-                    height: "8px",
-                    borderRadius: "4px",
-                    background: "var(--divider)",
-                    overflow: "hidden",
+                    fontFamily: "var(--font-num)",
+                    fontSize: "38px",
+                    fontWeight: 600,
+                    lineHeight: 1.1,
+                    letterSpacing: "-2px",
+                    color: "#FFFFFF",
                   }}
                 >
-                  <div style={{ width: "78%", height: "100%", background: "var(--primary)" }} />
+                  78%
+                </span>
+                <div style={{ flex: 1 }}>
+                  <div
+                    style={{
+                      width: "100%",
+                      height: "8px",
+                      borderRadius: "4px",
+                      background: "var(--divider)",
+                      overflow: "hidden",
+                    }}
+                  >
+                    <div style={{ width: "78%", height: "100%", background: "var(--primary)" }} />
+                  </div>
+                  <p
+                    style={{
+                      marginTop: "6px",
+                      fontSize: "11px",
+                      lineHeight: "14px",
+                      color: "var(--text-tertiary)",
+                    }}
+                  >
+                    dari 100
+                  </p>
                 </div>
-                <p style={{ marginTop: "6px", fontSize: "11px", color: "var(--text-tertiary)" }}>
-                  dari 100
-                </p>
               </div>
             </div>
-          </div>
+          </Reveal>
         </div>
-      </section>
-    );
-  }
-
-  return (
-    <section
-      id="tentang"
-      className="home-section"
-      style={{
-        "--design-h": "900px",
-        background: "var(--bg-default)",
-      }}
-    >
-      <div className="home-canvas">
-        {/* Quote SVG icon */}
-        <svg
-          width="40"
-          height="25"
-          viewBox="0 0 40 25"
-          fill="#42A5F5"
-          aria-hidden="true"
-          style={{ position: "absolute", left: "48px", top: "148px" }}
-        >
-          <path d="M0 25 V13 C0 6 4 1 11 0 L12 4 C8 5 6 8 6 11 H12 V25 Z M20 25 V13 C20 6 24 1 31 0 L32 4 C28 5 26 8 26 11 H32 V25 Z" />
-        </svg>
-
-        {/* Scroll-linked word-by-word reveal statement */}
-        <p
-          ref={quoteRef}
-          style={{
-            position: "absolute",
-            left: "48px",
-            top: "138px",
-            width: "805px",
-            fontFamily: "var(--font-body)",
-            fontSize: "54px",
-            fontWeight: 700,
-            lineHeight: "64px",
-            letterSpacing: "-2px",
-            textIndent: "67px",
-          }}
-        >
-          {words.map((word, idx) => (
-            <span
-              key={idx}
-              style={{
-                color: idx < effectiveRevealCount ? "#FFFFFF" : "rgba(255,255,255,0.2)",
-                transition: "color 300ms ease",
-              }}
-            >
-              {word}
-              {idx < words.length - 1 ? " " : ""}
-            </span>
-          ))}
-        </p>
-
-        {/* Privacy paragraph */}
-        <Reveal
-          delay={0}
-          threshold={0.15}
-          reducedMotion={reducedMotion}
-          style={{ position: "absolute", left: "48px", top: "528px", width: "845px" }}
-        >
-          <p
-            style={{
-              fontFamily: "var(--font-body)",
-              fontSize: "18px",
-              lineHeight: "28px",
-              letterSpacing: "-0.4px",
-              color: "var(--text-secondary)",
-            }}
-          >
-            Tidak ada akun, tidak ada database. Seluruh jawaban, CV, dan transkrip hidup di halaman
-            ini saja dan hilang saat kamu keluar.
-          </p>
-        </Reveal>
-
-        {/* Divider line scaleX */}
-        <div
-          ref={dividerRef}
-          className={`about-divider ${dividerVisible ? "is-visible" : ""}`.trim()}
-          style={{
-            position: "absolute",
-            left: "48px",
-            top: "632px",
-            width: "845px",
-            height: "1px",
-            background: "var(--divider)",
-          }}
-        />
-
-        {/* Right visual mock panel */}
-        <div
-          ref={panelRef}
-          className={`about-panel-wrap ${panelVisible ? "is-visible" : ""}`.trim()}
-          style={{
-            position: "absolute",
-            left: "933px",
-            top: "128px",
-            width: "459px",
-            height: "643px",
-          }}
-        >
-          <AboutPanelContent />
-        </div>
-
-        {/* Floating SKOR KECOCOKAN 78% card */}
-        <Reveal
-          delay={150}
-          threshold={0.15}
-          reducedMotion={reducedMotion}
-          style={{
-            position: "absolute",
-            left: "1152px",
-            top: "734px",
-            width: "240px",
-            height: "96px",
-          }}
-        >
-          <div
-            style={{
-              width: "100%",
-              height: "100%",
-              borderRadius: "16px",
-              background: "var(--bg-default)",
-              border: "1px solid var(--primary)",
-              padding: "16px 20px",
-              boxShadow: "0 12px 32px -8px rgba(0,0,0,0.5)",
-            }}
-          >
-            <p
-              style={{
-                fontSize: "10px",
-                fontWeight: 700,
-                lineHeight: "14px",
-                letterSpacing: "1.2px",
-                color: "var(--text-tertiary)",
-              }}
-            >
-              SKOR KECOCOKAN
-            </p>
-            <div style={{ display: "flex", alignItems: "center", gap: "12px", marginTop: "4px" }}>
-              <span
-                style={{
-                  fontFamily: "var(--font-num)",
-                  fontSize: "40px",
-                  fontWeight: 600,
-                  lineHeight: "46px",
-                  letterSpacing: "-2px",
-                  color: "#FFFFFF",
-                }}
-              >
-                78%
-              </span>
-              <div style={{ width: "102px" }}>
-                <div
-                  style={{
-                    width: "100%",
-                    height: "8px",
-                    borderRadius: "4px",
-                    background: "var(--divider)",
-                    overflow: "hidden",
-                  }}
-                >
-                  <div style={{ width: "78%", height: "100%", background: "var(--primary)" }} />
-                </div>
-                <p
-                  style={{
-                    marginTop: "6px",
-                    fontSize: "11px",
-                    lineHeight: "14px",
-                    color: "var(--text-tertiary)",
-                  }}
-                >
-                  dari 100
-                </p>
-              </div>
-            </div>
-          </div>
-        </Reveal>
       </div>
     </section>
   );

@@ -29,7 +29,7 @@ const MailIcon = React.memo(function MailIcon() {
 });
 
 const HomeFooter = React.memo(function HomeFooter({ isMobile, reducedMotion, onAnchorClick }) {
-  const [wordmarkRef, wordmarkVisible] = useInViewOnce(0.3, reducedMotion);
+  const [wordmarkRef, wordmarkVisible] = useInViewOnce(0.25, reducedMotion);
 
   const footerRoles = useMemo(
     () => ROLES.filter((r) => FOOTER_ROLE_SLUGS.includes(r.slug)),
@@ -68,34 +68,16 @@ const HomeFooter = React.memo(function HomeFooter({ isMobile, reducedMotion, onA
     [isMobile]
   );
 
-  if (isMobile) {
-    return (
-      <footer
-        style={{
-          background: "var(--bg-default)",
-          padding: "60px 20px 36px",
-          overflow: "hidden",
-        }}
-      >
-        <div
-          ref={wordmarkRef}
-          aria-label="SIMULAB"
-          style={{
-            display: "flex",
-            justifyContent: "center",
-            marginBottom: "28px",
-          }}
-        >
+  return (
+    <footer className="home-footer">
+      <div className="home-container">
+        {/* Giant SIMULAB wordmark (staggered rise + spring-pop hover) */}
+        <div ref={wordmarkRef} aria-label="SIMULAB" className="footer-wordmark">
           {WORDMARK_LETTERS.map((ch, idx) => (
             <span key={idx} className="footer-wordmark-slot">
               <span
                 className={`footer-wordmark-char ${wordmarkVisible ? "is-visible" : ""}`.trim()}
-                style={{
-                  fontSize: "clamp(3.6rem, 20vw, 6.2rem)",
-                  lineHeight: 0.92,
-                  letterSpacing: "-2px",
-                  "--d": `${idx * 55}ms`,
-                }}
+                style={{ "--d": `${idx * 55}ms` }}
               >
                 {ch}
               </span>
@@ -103,37 +85,63 @@ const HomeFooter = React.memo(function HomeFooter({ isMobile, reducedMotion, onA
           ))}
         </div>
 
-        <p style={{ fontSize: "16px", lineHeight: "24px", color: "#FFFFFF" }}>
-          Simulasi kerja berbasis AI. Tanpa login, tanpa database.
-        </p>
+        {/* Description left + CTA right */}
+        <div className="footer-mid">
+          <Reveal delay={0} threshold={0.15} reducedMotion={reducedMotion}>
+            <p
+              style={{
+                fontFamily: "var(--font-body)",
+                fontSize: "clamp(1rem, 1.3vw, 1.125rem)",
+                lineHeight: 1.55,
+                letterSpacing: "-0.02em",
+                color: "#FFFFFF",
+                maxWidth: "46ch",
+              }}
+            >
+              Simulasi kerja berbasis AI. Tanpa login, tanpa database.
+            </p>
+          </Reveal>
 
-        <div style={{ marginTop: "24px" }}>
-          <p style={{ fontSize: "14px", color: "var(--text-tertiary)", marginBottom: "10px" }}>
-            Siap mulai?
-          </p>
-          <CtaButton to="/pilih" />
+          <Reveal delay={120} threshold={0.15} reducedMotion={reducedMotion}>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: isMobile ? "flex-start" : "flex-end",
+                gap: "10px",
+              }}
+            >
+              <p
+                style={{
+                  fontFamily: "var(--font-body)",
+                  fontSize: "15px",
+                  lineHeight: "22px",
+                  color: "var(--text-tertiary)",
+                }}
+              >
+                Siap mulai?
+              </p>
+              <CtaButton to="/pilih" />
+            </div>
+          </Reveal>
         </div>
 
-        <div
-          style={{
-            marginTop: "36px",
-            paddingTop: "28px",
-            borderTop: "1px solid var(--divider)",
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr",
-            gap: "28px 16px",
-          }}
-        >
+        {/* 4 evenly distributed columns */}
+        <div className="footer-cols">
           <div>
-            <p className="footer-col-label" style={colLabelStyle}>
-              HALAMAN
-            </p>
+            <p style={colLabelStyle}>HALAMAN</p>
             <div style={colListStyle}>
-              <a href="#tugas" onClick={(e) => onAnchorClick(e, "#tugas")} style={colLinkStyle}>
+              <a
+                href="#tugas"
+                className="link-underline"
+                onClick={(e) => onAnchorClick(e, "#tugas")}
+                style={colLinkStyle}
+              >
                 Tugas
               </a>
               <a
                 href="#penilaian"
+                className="link-underline"
                 onClick={(e) => onAnchorClick(e, "#penilaian")}
                 style={colLinkStyle}
               >
@@ -141,6 +149,7 @@ const HomeFooter = React.memo(function HomeFooter({ isMobile, reducedMotion, onA
               </a>
               <a
                 href="#cara-kerja"
+                className="link-underline"
                 onClick={(e) => onAnchorClick(e, "#cara-kerja")}
                 style={colLinkStyle}
               >
@@ -153,7 +162,12 @@ const HomeFooter = React.memo(function HomeFooter({ isMobile, reducedMotion, onA
             <p style={colLabelStyle}>ROLE</p>
             <div style={colListStyle}>
               {footerRoles.map((role) => (
-                <Link key={role.slug} to={`/simulasi/${role.slug}`} style={colLinkStyle}>
+                <Link
+                  key={role.slug}
+                  to={`/simulasi/${role.slug}`}
+                  className="link-underline"
+                  style={colLinkStyle}
+                >
                   {role.name}
                 </Link>
               ))}
@@ -178,11 +192,12 @@ const HomeFooter = React.memo(function HomeFooter({ isMobile, reducedMotion, onA
                   href={item.href}
                   target={item.external ? "_blank" : undefined}
                   rel={item.external ? "noopener noreferrer" : undefined}
+                  className="link-underline"
                   style={{
                     ...colLinkStyle,
                     display: "inline-flex",
                     alignItems: "center",
-                    gap: "8px",
+                    gap: "10px",
                     wordBreak: "break-word",
                   }}
                 >
@@ -196,203 +211,8 @@ const HomeFooter = React.memo(function HomeFooter({ isMobile, reducedMotion, onA
 
         <p
           style={{
-            marginTop: "32px",
-            fontSize: "13px",
-            color: "var(--text-tertiary)",
-          }}
-        >
-          © SimuLab
-        </p>
-      </footer>
-    );
-  }
-
-  return (
-    <footer
-      className="home-section"
-      style={{
-        "--design-h": "900px",
-        background: "var(--bg-default)",
-      }}
-    >
-      <div className="home-canvas">
-        {/* Giant SIMULAB wordmark (Bebas Neue 440px, staggered rise + spring-pop hover) */}
-        <div
-          ref={wordmarkRef}
-          aria-label="SIMULAB"
-          style={{
-            position: "absolute",
-            left: 0,
-            top: "50px",
-            width: "1440px",
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-        >
-          {WORDMARK_LETTERS.map((ch, idx) => (
-            <span key={idx} className="footer-wordmark-slot">
-              <span
-                className={`footer-wordmark-char ${wordmarkVisible ? "is-visible" : ""}`.trim()}
-                style={{ "--d": `${idx * 55}ms` }}
-              >
-                {ch}
-              </span>
-            </span>
-          ))}
-        </div>
-
-        {/* Left description */}
-        <Reveal
-          delay={0}
-          threshold={0.15}
-          reducedMotion={reducedMotion}
-          style={{ position: "absolute", left: "48px", top: "500px", width: "520px" }}
-        >
-          <p
-            style={{
-              fontFamily: "var(--font-body)",
-              fontSize: "18px",
-              lineHeight: "28px",
-              letterSpacing: "-0.4px",
-              color: "#FFFFFF",
-            }}
-          >
-            Simulasi kerja berbasis AI. Tanpa login, tanpa database.
-          </p>
-        </Reveal>
-
-        {/* Right CTA block (right edge aligned at 1392) */}
-        <Reveal
-          delay={120}
-          threshold={0.15}
-          reducedMotion={reducedMotion}
-          style={{
-            position: "absolute",
-            left: "1032px",
-            top: "496px",
-            width: "360px",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "flex-end",
-            gap: "10px",
-          }}
-        >
-          <p
-            style={{
-              fontFamily: "var(--font-body)",
-              fontSize: "16px",
-              lineHeight: "24px",
-              letterSpacing: "-0.4px",
-              color: "var(--text-tertiary)",
-            }}
-          >
-            Siap mulai?
-          </p>
-          <CtaButton to="/pilih" />
-        </Reveal>
-
-        {/* Horizontal divider */}
-        <div
-          aria-hidden="true"
-          style={{
-            position: "absolute",
-            left: "48px",
-            top: "640px",
-            width: "1344px",
-            height: "1px",
-            background: "var(--divider)",
-          }}
-        />
-
-        {/* 4 evenly spaced columns (x: 48, 380, 712, 1044 — pitch 332px) */}
-        <div style={{ position: "absolute", left: "48px", top: "670px" }}>
-          <p style={colLabelStyle}>HALAMAN</p>
-          <div style={colListStyle}>
-            <a
-              href="#tugas"
-              className="link-underline"
-              onClick={(e) => onAnchorClick(e, "#tugas")}
-              style={colLinkStyle}
-            >
-              Tugas
-            </a>
-            <a
-              href="#penilaian"
-              className="link-underline"
-              onClick={(e) => onAnchorClick(e, "#penilaian")}
-              style={colLinkStyle}
-            >
-              Penilaian
-            </a>
-            <a
-              href="#cara-kerja"
-              className="link-underline"
-              onClick={(e) => onAnchorClick(e, "#cara-kerja")}
-              style={colLinkStyle}
-            >
-              Cara Kerja
-            </a>
-          </div>
-        </div>
-
-        <div style={{ position: "absolute", left: "380px", top: "670px" }}>
-          <p style={colLabelStyle}>ROLE</p>
-          <div style={colListStyle}>
-            {footerRoles.map((role) => (
-              <Link
-                key={role.slug}
-                to={`/simulasi/${role.slug}`}
-                className="link-underline"
-                style={colLinkStyle}
-              >
-                {role.name}
-              </Link>
-            ))}
-          </div>
-        </div>
-
-        <div style={{ position: "absolute", left: "712px", top: "670px" }}>
-          <p style={colLabelStyle}>INFO</p>
-          <div style={colListStyle}>
-            <span style={colLinkStyle}>Tanpa login</span>
-            <span style={colLinkStyle}>Tanpa database</span>
-            <span style={colLinkStyle}>Privasi CV</span>
-          </div>
-        </div>
-
-        <div style={{ position: "absolute", left: "1044px", top: "670px" }}>
-          <p style={colLabelStyle}>KONTAK</p>
-          <div style={colListStyle}>
-            {contactItems.map((item) => (
-              <a
-                key={`${item.href}-${item.label}`}
-                href={item.href}
-                target={item.external ? "_blank" : undefined}
-                rel={item.external ? "noopener noreferrer" : undefined}
-                className="link-underline"
-                style={{
-                  ...colLinkStyle,
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "10px",
-                }}
-              >
-                {item.icon}
-                <span>{item.label}</span>
-              </a>
-            ))}
-          </div>
-        </div>
-
-        {/* Copyright */}
-        <p
-          style={{
-            position: "absolute",
-            left: "1000px",
-            top: "850px",
-            width: "392px",
-            textAlign: "right",
+            marginTop: "clamp(2rem, 4vw, 3rem)",
+            textAlign: isMobile ? "left" : "right",
             fontSize: "14px",
             lineHeight: "22px",
             color: "var(--text-tertiary)",
@@ -424,10 +244,10 @@ const colListStyle = {
 
 const colLinkStyle = {
   fontFamily: "var(--font-body)",
-  fontSize: "16px",
+  fontSize: "clamp(0.9rem, 1.05vw, 1rem)",
   fontWeight: 400,
   lineHeight: "24px",
-  letterSpacing: "-0.4px",
+  letterSpacing: "-0.02em",
   color: "var(--text-secondary)",
 };
 

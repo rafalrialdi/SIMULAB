@@ -11,12 +11,7 @@ const STEP_BG = {
   "success-grad": "linear-gradient(135deg, #7BBD7D 0%, rgba(129,199,132,0.75) 100%)",
 };
 
-// Lunix horizontal travel distance on 1440 canvas:
-// 48 + (5 - 1) * 468.83 + 222.415 - 720 = 1425.735
-const TRAVEL_PX = 1425.735;
-const VIEW_H_PX = 852;
-
-const StepCard = React.memo(function StepCard({ step, isMobile = false }) {
+const StepCard = React.memo(function StepCard({ step, stacked = false }) {
   const numColor = step.dark ? "rgba(11,27,43,0.45)" : "rgba(255,255,255,0.35)";
   const chipBg = step.dark ? "rgba(11,27,43,0.14)" : "rgba(255,255,255,0.16)";
   const chipBorder = step.dark ? "rgba(11,27,43,0.25)" : "rgba(255,255,255,0.28)";
@@ -28,21 +23,17 @@ const StepCard = React.memo(function StepCard({ step, isMobile = false }) {
   return (
     <div
       className="process-card"
-      style={{
-        flex: isMobile ? "1 1 auto" : "0 0 444.83px",
-        width: isMobile ? "100%" : "444.83px",
-      }}
+      style={stacked ? { flex: "1 1 auto", width: "100%" } : undefined}
     >
       <div
         className="process-card-panel"
         style={{
           position: "relative",
           width: "100%",
-          height: isMobile ? "auto" : "270.52px",
-          aspectRatio: isMobile ? "444.83 / 270.52" : undefined,
+          aspectRatio: "444.83 / 270.52",
           borderRadius: "25px",
           background: STEP_BG[step.variant],
-          padding: isMobile ? "22px" : "24px 28px",
+          padding: "clamp(1.25rem, 2vw, 1.75rem)",
           overflow: "hidden",
           display: "flex",
           flexDirection: "column",
@@ -59,10 +50,10 @@ const StepCard = React.memo(function StepCard({ step, isMobile = false }) {
           <span
             style={{
               fontFamily: "var(--font-num)",
-              fontSize: isMobile ? "clamp(3.2rem, 15vw, 4.5rem)" : "84px",
+              fontSize: "clamp(3.2rem, 5.4vw, 5.25rem)",
               fontWeight: 600,
-              lineHeight: isMobile ? "1" : "92px",
-              letterSpacing: "-4px",
+              lineHeight: 1,
+              letterSpacing: "-0.04em",
               color: numColor,
             }}
           >
@@ -70,7 +61,7 @@ const StepCard = React.memo(function StepCard({ step, isMobile = false }) {
           </span>
           <span
             style={{
-              marginTop: isMobile ? "4px" : "10px",
+              marginTop: "6px",
               padding: "5px 12px",
               borderRadius: "9999px",
               background: chipBg,
@@ -94,30 +85,25 @@ const StepCard = React.memo(function StepCard({ step, isMobile = false }) {
               fontWeight: 600,
               lineHeight: "20px",
               color: subColor,
-              marginBottom: "14px",
+              marginBottom: "12px",
             }}
           >
             {step.sub}
           </p>
           <div className="process-card-art">
-            <MockArt
-              kind={step.art}
-              height={isMobile ? 54 : 68}
-              accent={artAccent}
-              base={artBase}
-            />
+            <MockArt kind={step.art} height={58} accent={artAccent} base={artBase} />
           </div>
         </div>
       </div>
 
       <h3
         style={{
-          marginTop: "24px",
+          marginTop: "20px",
           fontFamily: "var(--font-body)",
-          fontSize: isMobile ? "22px" : "24px",
+          fontSize: "clamp(1.25rem, 1.6vw, 1.5rem)",
           fontWeight: 700,
-          lineHeight: "30px",
-          letterSpacing: "-0.5px",
+          lineHeight: 1.25,
+          letterSpacing: "-0.02em",
           color: "#FFFFFF",
         }}
       >
@@ -127,9 +113,8 @@ const StepCard = React.memo(function StepCard({ step, isMobile = false }) {
         style={{
           marginTop: "8px",
           fontFamily: "var(--font-body)",
-          fontSize: isMobile ? "16px" : "18px",
-          lineHeight: isMobile ? "25px" : "28px",
-          letterSpacing: "-0.4px",
+          fontSize: "clamp(0.95rem, 1.15vw, 1.125rem)",
+          lineHeight: 1.55,
           color: "var(--text-secondary)",
         }}
       >
@@ -139,13 +124,41 @@ const StepCard = React.memo(function StepCard({ step, isMobile = false }) {
   );
 });
 
-const ProcessSection = React.memo(function ProcessSection({ k, isMobile, reducedMotion }) {
+const ProcessSection = React.memo(function ProcessSection({ isTabletOrBelow, reducedMotion }) {
   const sectionRef = useRef(null);
+  const viewportRef = useRef(null);
+  const trackRef = useRef(null);
+  const [travel, setTravel] = useState(1100);
   const [translateX, setTranslateX] = useState(0);
-  const [stickyTop, setStickyTop] = useState(0);
 
   useEffect(() => {
-    if (isMobile || reducedMotion) return undefined;
+    if (isTabletOrBelow || reducedMotion) return undefined;
+
+    const measure = () => {
+      const vp = viewportRef.current;
+      const tr = trackRef.current;
+      if (!vp || !tr) return;
+      const styles = window.getComputedStyle(vp);
+      const padL = parseFloat(styles.paddingLeft) || 0;
+      const padR = parseFloat(styles.paddingRight) || 0;
+      const innerW = vp.clientWidth - padL - padR;
+      const nextTravel = Math.max(0, Math.ceil(tr.scrollWidth - innerW));
+      setTravel(nextTravel);
+    };
+
+    measure();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    if (ro && viewportRef.current) ro.observe(viewportRef.current);
+    if (ro && trackRef.current) ro.observe(trackRef.current);
+    window.addEventListener("resize", measure, { passive: true });
+    return () => {
+      if (ro) ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [isTabletOrBelow, reducedMotion]);
+
+  useEffect(() => {
+    if (isTabletOrBelow || reducedMotion) return undefined;
 
     let rafId = 0;
     const update = () => {
@@ -153,14 +166,10 @@ const ProcessSection = React.memo(function ProcessSection({ k, isMobile, reduced
       const el = sectionRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
-      const vh = window.innerHeight || 900;
-      const m = VIEW_H_PX * k;
-      const g = TRAVEL_PX * k;
-      const topOffset = m <= vh ? (vh - m) / 2 : vh - m;
-      setStickyTop(topOffset);
-      const raw = (topOffset - rect.top) / Math.max(1, g);
+      const maxScroll = Math.max(1, el.offsetHeight - (window.innerHeight || 900));
+      const raw = -rect.top / maxScroll;
       const progress = Math.max(0, Math.min(1, raw));
-      setTranslateX(-TRAVEL_PX * progress);
+      setTranslateX(-travel * progress);
     };
 
     const onScroll = () => {
@@ -175,77 +184,58 @@ const ProcessSection = React.memo(function ProcessSection({ k, isMobile, reduced
       window.removeEventListener("resize", onScroll);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, [k, isMobile, reducedMotion]);
+  }, [travel, isTabletOrBelow, reducedMotion]);
 
-  if (isMobile) {
+  // Tablet & Mobile: clean responsive grid/stack (all 5 stages)
+  if (isTabletOrBelow) {
     return (
       <section
         id="cara-kerja"
         style={{
           background: "var(--bg-default)",
-          paddingBlock: "clamp(3rem, 10vw, 4.5rem)",
-          paddingInline: "clamp(1rem, 5vw, 2rem)",
+          paddingBlock: "clamp(3.5rem, 8vw, 5.5rem)",
         }}
       >
-        <h2
-          style={{
-            fontFamily: "var(--font-display)",
-            fontSize: "clamp(2.8rem, 13vw, 4rem)",
-            fontWeight: 400,
-            lineHeight: 1.05,
-            letterSpacing: "-1px",
-            textAlign: "center",
-            marginBottom: "36px",
-          }}
-        >
-          <span style={{ color: "var(--text-tertiary)" }}>ALUR </span>
-          <span style={{ color: "#FFFFFF" }}>SIMULASI</span>
-        </h2>
-        <div style={{ display: "flex", flexDirection: "column", gap: "42px" }}>
-          {PROCESS_STEPS.map((step) => (
-            <StepCard key={step.num} step={step} isMobile />
-          ))}
-        </div>
-      </section>
-    );
-  }
-
-  // Non-pinned horizontal fallback for reduced motion
-  if (reducedMotion) {
-    return (
-      <section
-        id="cara-kerja"
-        className="home-section"
-        style={{ "--design-h": `${VIEW_H_PX}px`, background: "var(--bg-default)" }}
-      >
-        <div className="home-canvas" style={{ overflowX: "auto" }}>
-          <h2
-            style={{
-              position: "absolute",
-              left: 0,
-              top: "112px",
-              width: "1440px",
-              textAlign: "center",
-              fontFamily: "var(--font-display)",
-              fontSize: "112px",
-              fontWeight: 400,
-              lineHeight: "112px",
-              letterSpacing: "-2px",
-            }}
-          >
+        <div className="home-container">
+          <h2 className="section-heading" style={{ textAlign: "center" }}>
             <span style={{ color: "var(--text-tertiary)" }}>ALUR </span>
             <span style={{ color: "#FFFFFF" }}>SIMULASI</span>
           </h2>
           <div
             style={{
-              position: "absolute",
-              left: "48px",
-              top: "304px",
-              display: "flex",
-              gap: "24px",
-              paddingRight: "48px",
+              marginTop: "clamp(2.25rem, 5vw, 3.25rem)",
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+              gap: "clamp(2rem, 4vw, 2.75rem)",
             }}
           >
+            {PROCESS_STEPS.map((step) => (
+              <StepCard key={step.num} step={step} stacked />
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  // Reduced motion desktop: clean scrollable horizontal row without pinning
+  if (reducedMotion) {
+    return (
+      <section
+        id="cara-kerja"
+        style={{
+          background: "var(--bg-default)",
+          paddingBlock: "clamp(4rem, 7vw, 6rem)",
+        }}
+      >
+        <div className="home-container">
+          <h2 className="section-heading" style={{ textAlign: "center" }}>
+            <span style={{ color: "var(--text-tertiary)" }}>ALUR </span>
+            <span style={{ color: "#FFFFFF" }}>SIMULASI</span>
+          </h2>
+        </div>
+        <div className="process-track-viewport" style={{ overflowX: "auto" }}>
+          <div className="process-track">
             {PROCESS_STEPS.map((step) => (
               <StepCard key={step.num} step={step} />
             ))}
@@ -255,8 +245,7 @@ const ProcessSection = React.memo(function ProcessSection({ k, isMobile, reduced
     );
   }
 
-  const totalHeight = (VIEW_H_PX + TRAVEL_PX) * k;
-
+  // Desktop: pinned vertical-to-horizontal scroll across all 5 stages
   return (
     <section
       id="cara-kerja"
@@ -264,86 +253,42 @@ const ProcessSection = React.memo(function ProcessSection({ k, isMobile, reduced
       style={{
         position: "relative",
         width: "100%",
-        height: `${totalHeight}px`,
+        height: `calc(100vh + ${travel}px)`,
         background: "var(--bg-default)",
       }}
     >
-      <div
-        style={{
-          position: "sticky",
-          top: `${stickyTop}px`,
-          width: "100%",
-          height: `${VIEW_H_PX * k}px`,
-          overflow: "hidden",
-        }}
-      >
-        <div
-          className="home-canvas"
-          style={{
-            position: "absolute",
-            left: 0,
-            top: 0,
-            width: "1440px",
-            height: `${VIEW_H_PX}px`,
-            transform: `scale(${k})`,
-            transformOrigin: "top left",
-          }}
-        >
-          <Reveal
-            delay={0}
-            threshold={0.15}
-            reducedMotion={reducedMotion}
-            style={{
-              position: "absolute",
-              left: 0,
-              top: "112px",
-              width: "1440px",
-              textAlign: "center",
-            }}
-          >
-            <h2
-              style={{
-                fontFamily: "var(--font-display)",
-                fontSize: "112px",
-                fontWeight: 400,
-                lineHeight: "112px",
-                letterSpacing: "-2px",
-              }}
-            >
+      <div className="process-sticky-shell">
+        <div className="home-container">
+          <Reveal delay={0} threshold={0.1} reducedMotion={reducedMotion}>
+            <h2 className="section-heading" style={{ textAlign: "center" }}>
               <span style={{ color: "var(--text-tertiary)" }}>ALUR </span>
               <span style={{ color: "#FFFFFF" }}>SIMULASI</span>
             </h2>
           </Reveal>
+        </div>
 
+        <div className="process-track-viewport" ref={viewportRef}>
           <div
-            style={{
-              position: "absolute",
-              left: "48px",
-              top: "304px",
-              display: "flex",
-              gap: "24px",
-              transform: `translate3d(${translateX}px, 0, 0)`,
-              willChange: "transform",
-            }}
+            ref={trackRef}
+            className="process-track"
+            style={{ transform: `translate3d(${translateX}px, 0, 0)` }}
           >
             {PROCESS_STEPS.map((step, idx) => (
               <Reveal
                 key={step.num}
-                delay={150 + idx * 100}
-                threshold={0.05}
+                delay={100 + idx * 80}
+                threshold={0.01}
                 reducedMotion={reducedMotion}
               >
                 <StepCard step={step} />
               </Reveal>
             ))}
           </div>
+        </div>
 
+        <div className="home-container" style={{ marginTop: "clamp(1.25rem, 2.5vh, 2rem)" }}>
           <p
             style={{
-              position: "absolute",
-              left: "48px",
-              top: "768px",
-              width: "1344px",
               fontSize: "14px",
               fontWeight: 600,
               lineHeight: "22px",

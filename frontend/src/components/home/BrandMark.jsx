@@ -2,15 +2,15 @@ import React from "react";
 import logoWhite from "../../assets/simulab-logo-white.svg";
 
 const BrandMark = React.memo(function BrandMark({ compact = false }) {
-  const iconSize = compact ? 28 : 48;
-  const fontSize = compact ? 28 : 46;
+  const iconSize = compact ? 28 : 42;
+  const fontSize = compact ? 26 : 40;
 
   return (
     <span
       style={{
         display: "inline-flex",
         alignItems: "center",
-        gap: compact ? "10px" : "15px",
+        gap: compact ? "10px" : "13px",
       }}
     >
       <img
@@ -25,9 +25,10 @@ const BrandMark = React.memo(function BrandMark({ compact = false }) {
           fontFamily: "var(--font-display)",
           fontSize: `${fontSize}px`,
           fontWeight: 400,
-          lineHeight: `${fontSize}px`,
-          letterSpacing: compact ? "0.6px" : "0.8px",
+          lineHeight: 1,
+          letterSpacing: compact ? "0.04em" : "0.03em",
           color: "#FFFFFF",
+          transform: "translateY(1px)",
         }}
       >
         SIMULAB

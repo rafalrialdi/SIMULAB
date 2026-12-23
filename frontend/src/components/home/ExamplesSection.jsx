@@ -3,12 +3,7 @@ import { ROLES } from "../../data/roles.js";
 import Reveal from "./Reveal.jsx";
 import MockArt from "./MockArt.jsx";
 
-const CARD_W = 432;
 const CARD_GAP = 24;
-const CARD_STEP = CARD_W + CARD_GAP; // 456
-const SET_WIDTH = ROLES.length * CARD_STEP; // 3648
-
-const wrapOffset = (x) => (((x % SET_WIDTH) + SET_WIDTH) % SET_WIDTH) - SET_WIDTH;
 
 const ExampleCard = React.memo(function ExampleCard({ role, isMobile = false }) {
   return (
@@ -19,20 +14,20 @@ const ExampleCard = React.memo(function ExampleCard({ role, isMobile = false }) 
           ? {
               flex: "0 0 100%",
               width: "100%",
-              height: "600px",
+              minHeight: "560px",
             }
           : undefined
       }
     >
       <div className="example-card-grad" aria-hidden="true" />
-      <div className="example-card-inner" style={{ padding: isMobile ? "32px 26px" : "44px 50px" }}>
+      <div className="example-card-inner">
         <span
           style={{
             display: "block",
             fontFamily: "var(--font-display)",
-            fontSize: isMobile ? "72px" : "96px",
-            lineHeight: 1,
-            letterSpacing: "-2px",
+            fontSize: "clamp(4rem, 6.2vw, 5.75rem)",
+            lineHeight: 0.95,
+            letterSpacing: "-0.02em",
             color: "rgba(255,255,255,0.2)",
           }}
         >
@@ -41,14 +36,15 @@ const ExampleCard = React.memo(function ExampleCard({ role, isMobile = false }) 
 
         <span
           style={{
+            alignSelf: "flex-start",
             display: "inline-flex",
-            marginTop: "14px",
+            marginTop: "12px",
             padding: "6px 14px",
             borderRadius: "9999px",
             border: "1px solid var(--border)",
-            fontSize: "12px",
+            fontSize: "11px",
             fontWeight: 600,
-            lineHeight: "18px",
+            lineHeight: "16px",
             letterSpacing: "0.6px",
             color: "#FFFFFF",
           }}
@@ -56,20 +52,19 @@ const ExampleCard = React.memo(function ExampleCard({ role, isMobile = false }) 
           {role.taskCategory}
         </span>
 
-        <div style={{ marginTop: "24px", height: isMobile ? "104px" : "132px" }}>
-          <MockArt kind={role.taskArt} height={isMobile ? 104 : 132} />
+        <div style={{ marginTop: "20px", height: "clamp(96px, 9vw, 128px)" }}>
+          <MockArt kind={role.taskArt} height={110} />
         </div>
 
         <p
           style={{
-            marginTop: "26px",
+            marginTop: "22px",
             fontFamily: "var(--font-body)",
-            fontSize: isMobile ? "19px" : "22px",
+            fontSize: "clamp(1.1rem, 1.45vw, 1.35rem)",
             fontWeight: 500,
-            lineHeight: isMobile ? "26px" : "30px",
-            letterSpacing: "-0.5px",
+            lineHeight: 1.38,
+            letterSpacing: "-0.02em",
             color: "#FFFFFF",
-            minHeight: isMobile ? "56px" : "64px",
           }}
         >
           {role.taskExample}
@@ -78,7 +73,7 @@ const ExampleCard = React.memo(function ExampleCard({ role, isMobile = false }) 
         {/* Mock JAWABANMU box */}
         <div
           style={{
-            marginTop: "22px",
+            marginTop: "20px",
             padding: "12px 16px",
             borderRadius: "10px",
             border: "1px solid var(--border)",
@@ -97,15 +92,15 @@ const ExampleCard = React.memo(function ExampleCard({ role, isMobile = false }) 
           >
             JAWABANMU
           </p>
-          <MockArt kind="text" height={26} />
+          <MockArt kind="text" height={24} />
         </div>
 
-        {/* Single Lewati pill (aligned left per sec-contoh-tugas.png) */}
-        <div style={{ marginTop: "16px" }}>
+        {/* Single Lewati pill aligned left per FigCraft 6136 */}
+        <div style={{ marginTop: "14px" }}>
           <span
             style={{
               display: "inline-flex",
-              padding: "7px 16px",
+              padding: "6px 16px",
               borderRadius: "9999px",
               border: "1px solid var(--border)",
               background: "rgba(255,255,255,0.06)",
@@ -120,13 +115,10 @@ const ExampleCard = React.memo(function ExampleCard({ role, isMobile = false }) 
           </span>
         </div>
 
-        {/* Caption footer */}
+        {/* Caption pushed cleanly to bottom via marginTop: auto */}
         <figcaption
           style={{
-            position: "absolute",
-            left: isMobile ? "26px" : "50px",
-            right: isMobile ? "26px" : "50px",
-            bottom: isMobile ? "28px" : "40px",
+            marginTop: "auto",
             paddingTop: "18px",
             borderTop: "1px solid rgba(255,255,255,0.35)",
           }}
@@ -159,23 +151,56 @@ const ExampleCard = React.memo(function ExampleCard({ role, isMobile = false }) 
   );
 });
 
-const ExamplesSection = React.memo(function ExamplesSection({ k, isMobile, reducedMotion }) {
-  // 3 copies of 8 role cards for seamless infinite wrap
+const ExamplesSection = React.memo(function ExamplesSection({ isMobile, reducedMotion }) {
   const tripleRoles = useMemo(() => [...ROLES, ...ROLES, ...ROLES], []);
 
-  const [offset, setOffset] = useState(-SET_WIDTH);
-  const [dragging, setDragging] = useState(false);
-  const [mobileIdx, setMobileIdx] = useState(0);
-
-  const offsetRef = useRef(-SET_WIDTH);
+  const trackRef = useRef(null);
+  const setWidthRef = useRef(ROLES.length * 448);
+  const offsetRef = useRef(-ROLES.length * 448);
   const dragRef = useRef(null);
   const momentumRef = useRef(0);
 
-  const applyOffset = useCallback((next) => {
-    const wrapped = wrapOffset(next);
-    offsetRef.current = wrapped;
-    setOffset(wrapped);
+  const [offset, setOffset] = useState(-ROLES.length * 448);
+  const [dragging, setDragging] = useState(false);
+  const [mobileIdx, setMobileIdx] = useState(0);
+
+  const wrap = useCallback((x) => {
+    const sw = Math.max(1, setWidthRef.current);
+    return (((x % sw) + sw) % sw) - sw;
   }, []);
+
+  const applyOffset = useCallback(
+    (next) => {
+      const wrapped = wrap(next);
+      offsetRef.current = wrapped;
+      setOffset(wrapped);
+    },
+    [wrap]
+  );
+
+  useEffect(() => {
+    if (isMobile) return undefined;
+    const tr = trackRef.current;
+    if (!tr) return undefined;
+
+    const measure = () => {
+      const firstCard = tr.querySelector(".example-card");
+      if (!firstCard) return;
+      const step = firstCard.getBoundingClientRect().width + CARD_GAP;
+      const nextSetWidth = ROLES.length * step;
+      if (Math.abs(nextSetWidth - setWidthRef.current) > 2) {
+        setWidthRef.current = nextSetWidth;
+        applyOffset(-nextSetWidth);
+      }
+    };
+
+    measure();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    if (ro) ro.observe(tr);
+    return () => {
+      if (ro) ro.disconnect();
+    };
+  }, [isMobile, applyOffset]);
 
   useEffect(() => {
     return () => {
@@ -208,8 +233,7 @@ const ExamplesSection = React.memo(function ExamplesSection({ k, isMobile, reduc
     (e) => {
       const d = dragRef.current;
       if (!d || d.pointerId !== e.pointerId) return;
-      const scaleFactor = Math.max(0.25, k);
-      const dx = (e.clientX - d.startX) / scaleFactor;
+      const dx = e.clientX - d.startX;
       applyOffset(d.startOffset + dx);
 
       const now = performance.now();
@@ -219,7 +243,7 @@ const ExamplesSection = React.memo(function ExamplesSection({ k, isMobile, reduc
         d.samples.shift();
       }
     },
-    [k, applyOffset]
+    [applyOffset]
   );
 
   const handlePointerUp = useCallback(
@@ -233,8 +257,7 @@ const ExamplesSection = React.memo(function ExamplesSection({ k, isMobile, reduc
       const first = samples[0];
       const last = samples[samples.length - 1];
       const dt = Math.max(16, last.t - first.t);
-      const scaleFactor = Math.max(0.25, k);
-      const velocity = (last.x - first.x) / scaleFactor / dt; // px/ms
+      const velocity = (last.x - first.x) / dt;
 
       if (Math.abs(velocity) < 0.05) return;
 
@@ -245,7 +268,6 @@ const ExamplesSection = React.memo(function ExamplesSection({ k, isMobile, reduc
 
       const tick = (now) => {
         const t = Math.min(1, (now - startTime) / duration);
-        // easeOutQuart
         const eased = 1 - Math.pow(1 - t, 4);
         applyOffset(startPos + travel * eased);
         if (t < 1) {
@@ -257,135 +279,89 @@ const ExamplesSection = React.memo(function ExamplesSection({ k, isMobile, reduc
 
       momentumRef.current = window.requestAnimationFrame(tick);
     },
-    [k, applyOffset]
+    [applyOffset]
   );
 
   if (isMobile) {
     const activeRole = ROLES[mobileIdx];
     return (
-      <section
-        id="tugas"
-        style={{
-          background: "var(--bg-default)",
-          paddingBlock: "clamp(3rem, 10vw, 4.5rem)",
-          paddingInline: "clamp(1rem, 5vw, 2rem)",
-        }}
-      >
-        <h2
-          style={{
-            fontFamily: "var(--font-display)",
-            fontSize: "clamp(2.8rem, 13vw, 4rem)",
-            fontWeight: 400,
-            lineHeight: 1.05,
-            letterSpacing: "-1px",
-            marginBottom: "28px",
-          }}
-        >
-          <span style={{ color: "var(--text-tertiary)" }}>CONTOH </span>
-          <span style={{ color: "#FFFFFF" }}>TUGAS</span>
-        </h2>
+      <section id="tugas" className="examples-section">
+        <div className="home-container">
+          <h2 className="section-heading">
+            <span style={{ color: "var(--text-tertiary)" }}>CONTOH </span>
+            <span style={{ color: "#FFFFFF" }}>TUGAS</span>
+          </h2>
 
-        <ExampleCard role={activeRole} isMobile />
+          <div style={{ marginTop: "28px" }}>
+            <ExampleCard role={activeRole} isMobile />
+          </div>
 
-        <div
-          style={{
-            marginTop: "20px",
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            gap: "8px",
-          }}
-        >
-          {ROLES.map((role, idx) => {
-            const active = idx === mobileIdx;
-            return (
-              <button
-                key={role.slug}
-                type="button"
-                aria-label={`Lihat contoh tugas ${role.name}`}
-                onClick={() => setMobileIdx(idx)}
-                style={{
-                  width: active ? "24px" : "8px",
-                  height: "8px",
-                  padding: 0,
-                  border: 0,
-                  borderRadius: "9999px",
-                  background: active ? "var(--primary)" : "rgba(255,255,255,0.2)",
-                  transition: "all 500ms var(--ease-expo-out)",
-                }}
-              />
-            );
-          })}
+          <div
+            style={{
+              marginTop: "20px",
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              gap: "8px",
+            }}
+          >
+            {ROLES.map((role, idx) => {
+              const active = idx === mobileIdx;
+              return (
+                <button
+                  key={role.slug}
+                  type="button"
+                  aria-label={`Lihat contoh tugas ${role.name}`}
+                  onClick={() => setMobileIdx(idx)}
+                  style={{
+                    width: active ? "24px" : "8px",
+                    height: "8px",
+                    padding: 0,
+                    border: 0,
+                    borderRadius: "9999px",
+                    background: active ? "var(--primary)" : "rgba(255,255,255,0.2)",
+                    transition: "all 500ms var(--ease-expo-out)",
+                  }}
+                />
+              );
+            })}
+          </div>
         </div>
       </section>
     );
   }
 
   return (
-    <section
-      id="tugas"
-      className="home-section"
-      style={{
-        "--design-h": "1243px",
-        background: "var(--bg-default)",
-      }}
-    >
-      <div className="home-canvas">
-        <Reveal
-          delay={0}
-          threshold={0.15}
-          reducedMotion={reducedMotion}
-          style={{ position: "absolute", left: "48px", top: "160px" }}
-        >
-          <h2
-            style={{
-              fontFamily: "var(--font-display)",
-              fontSize: "112px",
-              fontWeight: 400,
-              lineHeight: "112px",
-              letterSpacing: "-2px",
-            }}
-          >
+    <section id="tugas" className="examples-section">
+      <div className="home-container">
+        <Reveal delay={0} threshold={0.15} reducedMotion={reducedMotion}>
+          <h2 className="section-heading">
             <span style={{ color: "var(--text-tertiary)" }}>CONTOH </span>
             <span style={{ color: "#FFFFFF" }}>TUGAS</span>
           </h2>
         </Reveal>
 
-        <Reveal
-          delay={120}
-          threshold={0.15}
-          reducedMotion={reducedMotion}
-          style={{
-            position: "absolute",
-            left: "48px",
-            top: "384px",
-            width: "1344px",
-            height: "699.16px",
-            overflow: "hidden",
-          }}
-        >
-          <div
-            className={`examples-track ${dragging ? "is-dragging" : ""}`.trim()}
-            style={{
-              transform: `translate3d(${offset}px, 0, 0)`,
-            }}
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerUp}
-            onPointerCancel={handlePointerUp}
-          >
-            {tripleRoles.map((role, idx) => (
-              <ExampleCard key={`${role.slug}-${idx}`} role={role} />
-            ))}
+        <Reveal delay={120} threshold={0.1} reducedMotion={reducedMotion}>
+          <div className="examples-viewport">
+            <div
+              ref={trackRef}
+              className={`examples-track ${dragging ? "is-dragging" : ""}`.trim()}
+              style={{ transform: `translate3d(${offset}px, 0, 0)` }}
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerUp}
+              onPointerCancel={handlePointerUp}
+            >
+              {tripleRoles.map((role, idx) => (
+                <ExampleCard key={`${role.slug}-${idx}`} role={role} />
+              ))}
+            </div>
           </div>
         </Reveal>
 
         <p
           style={{
-            position: "absolute",
-            left: "48px",
-            top: "1152px",
-            width: "1344px",
+            marginTop: "28px",
             fontSize: "14px",
             fontWeight: 600,
             lineHeight: "22px",

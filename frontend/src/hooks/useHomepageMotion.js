@@ -17,16 +17,18 @@ export function useReducedMotion() {
   return reduced;
 }
 
-export function useViewportScale() {
+export function useViewportInfo() {
   const [state, setState] = useState(() => {
     if (typeof window === "undefined") {
-      return { k: 1, isMobile: false, viewportHeight: 900 };
+      return { width: 1440, height: 900, isMobile: false, isTabletOrBelow: false };
     }
     const width = document.documentElement.clientWidth || window.innerWidth;
+    const height = window.innerHeight;
     return {
-      k: width / 1440,
+      width,
+      height,
       isMobile: width < 768,
-      viewportHeight: window.innerHeight,
+      isTabletOrBelow: width < 1024,
     };
   });
 
@@ -37,16 +39,13 @@ export function useViewportScale() {
       const width = document.documentElement.clientWidth || window.innerWidth;
       const height = window.innerHeight;
       setState((prev) => {
-        const nextK = width / 1440;
-        const nextMobile = width < 768;
-        if (
-          Math.abs(prev.k - nextK) < 0.0005 &&
-          prev.isMobile === nextMobile &&
-          prev.viewportHeight === height
-        ) {
-          return prev;
-        }
-        return { k: nextK, isMobile: nextMobile, viewportHeight: height };
+        if (prev.width === width && prev.height === height) return prev;
+        return {
+          width,
+          height,
+          isMobile: width < 768,
+          isTabletOrBelow: width < 1024,
+        };
       });
     };
 
