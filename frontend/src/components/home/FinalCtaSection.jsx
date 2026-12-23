@@ -162,55 +162,29 @@ const FinalCtaSection = React.memo(function FinalCtaSection({ isMobile, reducedM
           style={{ width: "100%", display: "flex", justifyContent: "center" }}
         >
           <div className="final-cta-panel">
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "flex-start",
-                flexWrap: "wrap",
-                gap: "12px",
-              }}
-            >
-              <div>
-                <h3
-                  style={{
-                    fontFamily: "var(--font-body)",
-                    fontSize: "clamp(1.4rem, 2vw, 1.75rem)",
-                    fontWeight: 700,
-                    lineHeight: 1.2,
-                    letterSpacing: "-0.02em",
-                    color: "#FFFFFF",
-                  }}
-                >
-                  Mulai simulasi
-                </h3>
-                <p
-                  style={{
-                    marginTop: "4px",
-                    fontSize: "15px",
-                    lineHeight: "22px",
-                    color: "var(--text-tertiary)",
-                  }}
-                >
-                  Isi tiga bagian ini, semuanya boleh dilewati.
-                </p>
-              </div>
-              <span
+            <div>
+              <h3
                 style={{
-                  padding: "5px 12px",
-                  borderRadius: "9999px",
-                  background: "var(--primary-soft)",
-                  border: "1px solid rgba(66,165,245,0.4)",
-                  fontSize: "11px",
+                  fontFamily: "var(--font-body)",
+                  fontSize: "clamp(1.4rem, 2vw, 1.75rem)",
                   fontWeight: 700,
-                  lineHeight: "16px",
-                  letterSpacing: "0.8px",
-                  color: "#90CAF9",
-                  whiteSpace: "nowrap",
+                  lineHeight: 1.2,
+                  letterSpacing: "-0.02em",
+                  color: "#FFFFFF",
                 }}
               >
-                GRATIS · TANPA AKUN
-              </span>
+                Mulai simulasi
+              </h3>
+              <p
+                style={{
+                  marginTop: "4px",
+                  fontSize: "15px",
+                  lineHeight: "22px",
+                  color: "var(--text-tertiary)",
+                }}
+              >
+                Isi tiga bagian ini, semuanya boleh dilewati.
+              </p>
             </div>
 
             <div style={{ marginTop: "20px", display: "flex", flexDirection: "column" }}>

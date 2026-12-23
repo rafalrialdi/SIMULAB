@@ -163,14 +163,13 @@ const HeroCardContent = React.memo(function HeroCardContent({ role, compact = fa
 });
 
 const HeroSection = React.memo(function HeroSection({
-  viewportHeight = 900,
   isTabletOrBelow = false,
   reducedMotion = false,
 }) {
   const navigate = useNavigate();
   const [stackRef, stackVisible] = useInViewOnce(0.05, reducedMotion);
   const stackOuterRef = useRef(null);
-  const [stackBoxW, setStackBoxW] = useState(620);
+  const [stackBoxW, setStackBoxW] = useState(678);
 
   const [order, setOrder] = useState(() => ROLES.map((_, idx) => idx));
   const [cardPhase, setCardPhase] = useState(() => ({}));
@@ -197,10 +196,12 @@ const HeroSection = React.memo(function HeroSection({
     return () => ro.disconnect();
   }, [isTabletOrBelow]);
 
-  const stackScale = useMemo(() => {
-    const availH = Math.max(360, viewportHeight - 235);
-    return Math.min(1, Math.max(0.56, Math.min(stackBoxW / STACK_BASE_W, availH / STACK_BASE_H)));
-  }, [stackBoxW, viewportHeight]);
+  // Scale purely from right-column width so the 8 cards ALWAYS match FigCraft 6136 proportions
+  // at 1280px, 1366px, 1440px, and 1920px without shrinking into an empty middle gap
+  const stackScale = useMemo(
+    () => Math.min(1, Math.max(0.62, stackBoxW / STACK_BASE_W)),
+    [stackBoxW]
+  );
 
   const clearAllTimers = useCallback(() => {
     timersRef.current.forEach((id) => window.clearTimeout(id));

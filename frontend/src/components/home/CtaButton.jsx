@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 
 const CtaButton = React.memo(function CtaButton({
   to = "/pilih",
-  label = "MULAI SIMULASI",
+  label = "MULAI SEKARANG",
   style,
   className = "",
   onClick,

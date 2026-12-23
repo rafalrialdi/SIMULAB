@@ -421,23 +421,23 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: clamp(1rem, 2.4vh, 2rem);
-  padding-block: clamp(1rem, 2.4vh, 2rem) clamp(1.1rem, 2.4vh, 1.75rem);
+  gap: clamp(1.5rem, 2.8vw, 2.5rem);
+  padding-block: clamp(1.5rem, 3vw, 2.75rem) clamp(1.5rem, 2.8vw, 2.25rem);
 }
 
 .home-hero-grid {
   flex: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  gap: clamp(1.5rem, 3.5vw, 3.5rem);
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.03fr);
+  gap: clamp(1.25rem, 2vw, 2rem);
+  align-items: start;
 }
 
 .home-hero-copy {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: clamp(1rem, 2.5vh, 2rem);
+  gap: clamp(1.25rem, 2.5vw, 2.25rem);
 }
 
 .home-hero-title {
@@ -451,21 +451,22 @@
   display: block;
 }
 
+/* Exact FigCraft 6136 width-proportional scale (222 / 291 / 176 at 1440px) */
 .home-hero-line1 {
-  font-size: clamp(3.5rem, min(12.2vw, 17.5vh), 12.25rem);
-  line-height: 0.92;
+  font-size: clamp(3.5rem, 15.2vw, 13.875rem);
+  line-height: 0.94;
   letter-spacing: -0.012em;
 }
 
 .home-hero-line2 {
-  font-size: clamp(4.5rem, min(16vw, 22.5vh), 16rem);
-  line-height: 0.88;
-  letter-spacing: -0.015em;
+  font-size: clamp(4.5rem, 20vw, 18.1875rem);
+  line-height: 0.9;
+  letter-spacing: -0.014em;
 }
 
 .home-hero-line3 {
-  font-size: clamp(2.85rem, min(9.8vw, 13.8vh), 9.75rem);
-  line-height: 0.95;
+  font-size: clamp(2.85rem, 12vw, 11rem);
+  line-height: 0.96;
   letter-spacing: -0.012em;
   color: var(--text-tertiary);
 }

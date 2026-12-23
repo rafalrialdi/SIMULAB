@@ -12,7 +12,7 @@ import HomeFooter from "../components/home/HomeFooter.jsx";
 import "../styles/homepage.css";
 
 export default function HomePage() {
-  const { width, height, isMobile, isTabletOrBelow } = useViewportInfo();
+  const { isMobile, isTabletOrBelow } = useViewportInfo();
   const reducedMotion = useReducedMotion();
 
   const handleAnchorClick = useCallback((e, href) => {
@@ -29,8 +29,6 @@ export default function HomePage() {
       <HomeHeader isMobile={isMobile} onAnchorClick={handleAnchorClick} />
       <main>
         <HeroSection
-          viewportWidth={width}
-          viewportHeight={height}
           isTabletOrBelow={isTabletOrBelow}
           reducedMotion={reducedMotion}
         />
