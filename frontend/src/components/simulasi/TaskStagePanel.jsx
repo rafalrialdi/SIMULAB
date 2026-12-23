@@ -283,7 +283,7 @@ const TaskStagePanel = React.memo(function TaskStagePanel({
             onClick={onNext}
             disabled={isLoading}
           >
-            <span>NEXT · TAHAP {step + 1}</span>
+            <span>NEXT</span>
             <span aria-hidden="true">→</span>
           </button>
         </div>

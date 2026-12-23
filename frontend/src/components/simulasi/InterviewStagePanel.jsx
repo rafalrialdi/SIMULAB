@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { FiUser } from "react-icons/fi";
+import hrdAvatar from "../../assets/hrd-avatar.jpg";
 import MentariCubeLoader from "./MentariCubeLoader.jsx";
 import SimulasiErrorBox from "./SimulasiErrorBox.jsx";
 
@@ -123,7 +123,7 @@ const InterviewStagePanel = React.memo(function InterviewStagePanel({
           />
 
           <div
-            className={`sim-cv-dropzone ${dragOver ? "is-dragover" : ""}`}
+            className={`sim-cv-dropzone ${cvFile ? "is-filled" : ""} ${dragOver ? "is-dragover" : ""}`}
             onDragOver={(e) => {
               e.preventDefault();
               setDragOver(true);
@@ -238,8 +238,8 @@ const InterviewStagePanel = React.memo(function InterviewStagePanel({
           {/* Header Room Chat */}
           <div className="sim-chat-header">
             <div className="sim-chat-hrd">
-              <div className="sim-hrd-avatar" aria-hidden="true">
-                <FiUser size={21} />
+              <div className="sim-hrd-avatar">
+                <img src={hrdAvatar} alt="HRD" className="sim-hrd-avatar-img" />
               </div>
               <div>
                 <h2 className="sim-chat-hrd-name">HRD</h2>
@@ -247,10 +247,7 @@ const InterviewStagePanel = React.memo(function InterviewStagePanel({
               </div>
             </div>
 
-            <span className="sim-online-pill">
-              <span className="sim-online-dot" aria-hidden="true" />
-              <span>Online</span>
-            </span>
+            <span className="sim-online-pill">Online</span>
           </div>
 
           {/* Messages List */}
@@ -269,7 +266,7 @@ const InterviewStagePanel = React.memo(function InterviewStagePanel({
                 >
                   {!isUser && (
                     <div className="sim-hrd-avatar sim-hrd-avatar--sm" aria-hidden="true">
-                      <FiUser size={14} />
+                      <img src={hrdAvatar} alt="" className="sim-hrd-avatar-img" />
                     </div>
                   )}
                   <div
@@ -291,7 +288,7 @@ const InterviewStagePanel = React.memo(function InterviewStagePanel({
                 transition={{ duration: 0.25 }}
               >
                 <div className="sim-hrd-avatar sim-hrd-avatar--sm" aria-hidden="true">
-                  <FiUser size={14} />
+                  <img src={hrdAvatar} alt="" className="sim-hrd-avatar-img" />
                 </div>
                 <div className="sim-bubble sim-bubble--hrd" aria-label="HRD sedang mengetik">
                   <span className="sim-typing-dots">
@@ -370,7 +367,7 @@ const InterviewStagePanel = React.memo(function InterviewStagePanel({
               className={`sim-btn-primary ${interviewEnded ? "sim-btn-primary--pulse" : ""}`}
               onClick={onContinueToStep5}
             >
-              <span>LANJUT KE TAHAP 5</span>
+              <span>NEXT</span>
               <span aria-hidden="true">→</span>
             </button>
           </div>

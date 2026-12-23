@@ -43,8 +43,6 @@ const SimulasiErrorBox = React.memo(function SimulasiErrorBox({
       transition={{ duration: 0.55, ease: EXPO_EASE }}
       role="alert"
     >
-      {isRateLimit && <span className="sim-rate-pill">BATAS PERMINTAAN TERCAPAI</span>}
-
       <div
         className={`sim-error-icon ${isRateLimit ? "sim-error-icon--rate-limit" : ""}`}
         aria-hidden="true"
