@@ -5,12 +5,15 @@ import PilihRolePage from "./pages/PilihRolePage.jsx";
 import { ROLES } from "./data/roles.js";
 
 function ScrollToTop() {
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, key } = useLocation();
 
   useLayoutEffect(() => {
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
     if (hash) return;
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-  }, [pathname, hash]);
+  }, [pathname, hash, key]);
 
   return null;
 }

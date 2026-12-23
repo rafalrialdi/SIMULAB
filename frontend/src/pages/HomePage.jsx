@@ -1,4 +1,4 @@
-import React, { useCallback } from "react";
+import React, { useCallback, useLayoutEffect } from "react";
 import { useViewportInfo, useReducedMotion } from "../hooks/useHomepageMotion.js";
 import HomeHeader from "../components/home/HomeHeader.jsx";
 import HeroSection from "../components/home/HeroSection.jsx";
@@ -14,6 +14,12 @@ import "../styles/homepage.css";
 export default function HomePage() {
   const { isMobile, isTabletOrBelow } = useViewportInfo();
   const reducedMotion = useReducedMotion();
+
+  useLayoutEffect(() => {
+    if (!window.location.hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    }
+  }, []);
 
   const handleAnchorClick = useCallback((e, href) => {
     if (!href?.startsWith("#")) return;
