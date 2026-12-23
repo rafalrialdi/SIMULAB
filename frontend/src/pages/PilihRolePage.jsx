@@ -1,114 +1,31 @@
-import React, { useCallback, useMemo } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ROLES } from "../data/roles.js";
 import logoWhite from "../assets/simulab-logo-white.svg";
 import "../styles/pilih-role.css";
 
-const BannerMotif = React.memo(function BannerMotif() {
-  const dotsLeft = useMemo(() => {
-    const pts = [];
-    for (let r = 0; r < 3; r++) {
-      for (let c = 0; c < 6; c++) {
-        pts.push({ x: 164 + c * 22, y: 27 + r * 24 });
-      }
-    }
-    return pts;
-  }, []);
-
-  const dotsCenter = useMemo(() => {
-    const pts = [];
-    for (let r = 0; r < 3; r++) {
-      for (let c = 0; c < 4; c++) {
-        pts.push({ x: 636 + c * 22, y: 27 + r * 24 });
-      }
-    }
-    return pts;
-  }, []);
-
-  const dotsRight = useMemo(() => {
-    const pts = [];
-    for (let r = 0; r < 3; r++) {
-      for (let c = 0; c < 6; c++) {
-        pts.push({ x: 1068 + c * 22, y: 27 + r * 24 });
-      }
-    }
-    return pts;
-  }, []);
-
-  return (
-    <div className="pilih-banner pilih-reveal" style={{ "--d": "90ms" }} aria-hidden="true">
-      <svg
-        className="pilih-banner-svg"
-        viewBox="0 0 1344 102"
-        preserveAspectRatio="xMidYMid slice"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        {/* Subtle diagonal ribbons */}
-        <g opacity="0.14" fill="#FFFFFF">
-          <polygon points="-40,0 120,0 260,102 100,102" />
-          <polygon points="210,0 280,0 420,102 350,102" />
-          <polygon points="480,0 590,0 730,102 620,102" />
-          <polygon points="790,0 850,0 990,102 930,102" />
-          <polygon points="1030,0 1180,0 1320,102 1170,102" />
-        </g>
-
-        {/* Concentric rings (left, center, right) */}
-        <g stroke="#FFFFFF" strokeOpacity="0.24" strokeWidth="1.2">
-          <circle cx="46" cy="51" r="68" />
-          <circle cx="46" cy="51" r="108" />
-          <circle cx="672" cy="51" r="68" />
-          <circle cx="672" cy="51" r="108" />
-          <circle cx="1298" cy="51" r="68" />
-          <circle cx="1298" cy="51" r="108" />
-        </g>
-
-        {/* Dot matrices */}
-        <g fill="#FFFFFF" fillOpacity="0.34">
-          {dotsLeft.map((p, idx) => (
-            <circle key={`l-${idx}`} cx={p.x} cy={p.y} r="2.2" />
-          ))}
-          {dotsCenter.map((p, idx) => (
-            <circle key={`c-${idx}`} cx={p.x} cy={p.y} r="2.2" />
-          ))}
-          {dotsRight.map((p, idx) => (
-            <circle key={`r-${idx}`} cx={p.x} cy={p.y} r="2.2" />
-          ))}
-        </g>
-
-        {/* 6 crisp plus signs */}
-        <g stroke="#FFFFFF" strokeOpacity="0.55" strokeWidth="1.5" strokeLinecap="round">
-          {[
-            [102, 51],
-            [404, 34],
-            [494, 72],
-            [850, 72],
-            [938, 34],
-            [1242, 51],
-          ].map(([cx, cy], idx) => (
-            <g key={idx}>
-              <line x1={cx - 6} y1={cy} x2={cx + 6} y2={cy} />
-              <line x1={cx} y1={cy - 6} x2={cx} y2={cy + 6} />
-            </g>
-          ))}
-        </g>
-      </svg>
-    </div>
-  );
-});
-
-const RoleCard = React.memo(function RoleCard({ role, index, onSelect }) {
+const RoleCard = React.memo(function RoleCard({
+  role,
+  index,
+  isSearching,
+  onSelect,
+}) {
   const handleClick = useCallback(() => {
     onSelect(role.slug);
   }, [onSelect, role.slug]);
 
   const cardStyle = useMemo(
-    () => ({ "--d": `${300 + index * 65}ms` }),
-    [index]
+    () => ({
+      "--d": isSearching ? `${index * 55}ms` : `${260 + index * 65}ms`,
+    }),
+    [index, isSearching]
   );
 
   return (
-    <div className="role-card-wrap pilih-reveal" style={cardStyle}>
+    <div
+      className={`role-card-wrap ${isSearching ? "pilih-search-in" : "pilih-reveal"}`}
+      style={cardStyle}
+    >
       <button
         type="button"
         className="role-card"
@@ -169,6 +86,35 @@ const RoleCard = React.memo(function RoleCard({ role, index, onSelect }) {
 
 export default function PilihRolePage() {
   const navigate = useNavigate();
+  const [query, setQuery] = useState("");
+  const [hasInteractedSearch, setHasInteractedSearch] = useState(false);
+
+  const normalizedQuery = query.trim().toLowerCase();
+
+  const filteredRoles = useMemo(() => {
+    if (!normalizedQuery) return ROLES;
+    return ROLES.filter((role) => {
+      const haystack = [
+        role.name,
+        role.pilihCategory,
+        role.pilihDesc,
+        role.pilihAspect,
+      ]
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(normalizedQuery);
+    });
+  }, [normalizedQuery]);
+
+  const handleSearchChange = useCallback((e) => {
+    setQuery(e.target.value);
+    setHasInteractedSearch(true);
+  }, []);
+
+  const handleClearSearch = useCallback(() => {
+    setQuery("");
+    setHasInteractedSearch(true);
+  }, []);
 
   const handleSelectRole = useCallback(
     (slug) => {
@@ -194,24 +140,103 @@ export default function PilihRolePage() {
           </span>
         </header>
 
-        {/* Blue Geometric Motif Banner (FigCraft 3145) */}
-        <BannerMotif />
+        {/* Search Bar (Mentari dark input style) */}
+        <div className="pilih-search-wrap pilih-reveal" style={{ "--d": "80ms" }}>
+          <label htmlFor="pilih-role-search" className="pilih-sr-only">
+            Cari role pekerjaan
+          </label>
+          <div className="pilih-search-box">
+            <svg
+              className="pilih-search-icon"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <circle
+                cx="11"
+                cy="11"
+                r="7"
+                stroke="currentColor"
+                strokeWidth="2"
+              />
+              <path
+                d="M20 20L16.2 16.2"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+            </svg>
+
+            <input
+              id="pilih-role-search"
+              type="search"
+              className="pilih-search-input"
+              placeholder="Pencarian"
+              value={query}
+              onChange={handleSearchChange}
+              autoComplete="off"
+              spellCheck={false}
+            />
+
+            {query && (
+              <button
+                type="button"
+                className="pilih-search-clear"
+                onClick={handleClearSearch}
+                aria-label="Hapus pencarian"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M18 6L6 18M6 6L18 18"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </button>
+            )}
+          </div>
+        </div>
 
         {/* Heading (FigCraft 3208 & 3209) */}
         <section className="pilih-heading" aria-labelledby="pilih-role-heading">
-          <h1 id="pilih-role-heading" className="pilih-title pilih-reveal" style={{ "--d": "170ms" }}>
+          <h1 id="pilih-role-heading" className="pilih-title pilih-reveal" style={{ "--d": "150ms" }}>
             Pilih Role
           </h1>
-          <p className="pilih-subtitle pilih-reveal" style={{ "--d": "240ms" }}>
+          <p className="pilih-subtitle pilih-reveal" style={{ "--d": "210ms" }}>
             Pilih satu role untuk memulai simulasi kerja.
           </p>
         </section>
 
-        {/* 8-Card Grid */}
-        <main className="pilih-grid" aria-label="Daftar 8 role pekerjaan">
-          {ROLES.map((role, index) => (
-            <RoleCard key={role.slug} role={role} index={index} onSelect={handleSelectRole} />
-          ))}
+        {/* Filtered Role Cards Grid */}
+        <main className="pilih-grid" aria-label="Daftar role pekerjaan">
+          {filteredRoles.length > 0 ? (
+            filteredRoles.map((role, index) => (
+              <RoleCard
+                key={`${normalizedQuery || "all"}-${role.slug}`}
+                role={role}
+                index={index}
+                isSearching={hasInteractedSearch}
+                onSelect={handleSelectRole}
+              />
+            ))
+          ) : (
+            <div className="pilih-empty pilih-search-in" style={{ "--d": "0ms" }}>
+              <p className="pilih-empty-title">Role tidak ditemukan</p>
+              <p className="pilih-empty-sub">
+                Tidak ada role yang cocok dengan &ldquo;{query.trim()}&rdquo;. Coba kata kunci lain.
+              </p>
+              <button
+                type="button"
+                className="pilih-empty-btn"
+                onClick={handleClearSearch}
+              >
+                Tampilkan Semua Role
+              </button>
+            </div>
+          )}
         </main>
       </div>
     </div>

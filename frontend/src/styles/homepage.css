@@ -1261,36 +1261,8 @@
   transform: scale(1.04);
 }
 
-.process-card-meta {
-  margin-top: 16px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.process-card-num {
-  font-family: var(--font-num);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--primary);
-}
-
-.process-card-chip {
-  padding: 3px 10px;
-  border-radius: 9999px;
-  background: rgba(66, 165, 245, 0.12);
-  border: 1px solid rgba(66, 165, 245, 0.28);
-  font-size: 10.5px;
-  font-weight: 700;
-  line-height: 16px;
-  letter-spacing: 0.7px;
-  color: var(--primary-light);
-  white-space: nowrap;
-}
-
 .process-card-title {
-  margin-top: 8px;
+  margin-top: 18px;
   font-family: var(--font-body);
   font-size: clamp(1.25rem, 1.6vw, 1.5rem);
   font-weight: 700;

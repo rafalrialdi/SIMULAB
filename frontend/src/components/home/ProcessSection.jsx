@@ -33,11 +33,6 @@ const StepCard = React.memo(function StepCard({ step, stacked = false }) {
         />
       </div>
 
-      <div className="process-card-meta">
-        <span className="process-card-num">{step.num}</span>
-        <span className="process-card-chip">{step.chip}</span>
-      </div>
-
       <h3 className="process-card-title">{step.title}</h3>
       <p className="process-card-desc">{step.desc}</p>
     </div>

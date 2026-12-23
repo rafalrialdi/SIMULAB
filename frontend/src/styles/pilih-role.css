@@ -65,22 +65,155 @@
   background-color: rgba(255, 255, 255, 0.08);
 }
 
-/* ---------- Blue Geometric Motif Banner (FigCraft 3145) ---------- */
-.pilih-banner {
-  position: relative;
-  margin-top: clamp(1rem, 1.8vw, 1.35rem);
-  width: 100%;
-  height: clamp(68px, 7.2vw, 102px);
-  border-radius: var(--radius-md);
-  background: linear-gradient(95deg, #1b7ae0 0%, #2b8ff2 48%, #2180e4 100%);
+/* ---------- Search Bar (Mentari UNPAM Dark Input Style) ---------- */
+.pilih-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
   overflow: hidden;
-  box-shadow: var(--shadow-md);
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
-.pilih-banner-svg {
+.pilih-search-wrap {
+  margin-top: clamp(1rem, 1.8vw, 1.35rem);
+  width: 100%;
+}
+
+.pilih-search-box {
+  position: relative;
+  width: 100%;
+  height: 52px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    background-color 200ms ease;
+}
+
+.pilih-search-box:hover {
+  border-color: rgba(255, 255, 255, 0.42);
+}
+
+.pilih-search-box:focus-within {
+  border-color: var(--primary);
+  background: rgba(66, 165, 245, 0.04);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+
+.pilih-search-icon {
+  color: rgba(255, 255, 255, 0.88);
+  flex-shrink: 0;
+  transition: color 200ms ease;
+}
+
+.pilih-search-box:focus-within .pilih-search-icon {
+  color: var(--primary);
+}
+
+.pilih-search-input {
   width: 100%;
   height: 100%;
-  display: block;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.pilih-search-input:focus-visible {
+  outline: none;
+}
+
+.pilih-search-input::placeholder {
+  color: rgba(255, 255, 255, 0.44);
+}
+
+.pilih-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.pilih-search-clear {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.6);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.pilih-search-clear:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+/* ---------- Empty Search State ---------- */
+.pilih-empty {
+  grid-column: 1 / -1;
+  padding: clamp(2.5rem, 6vw, 4rem) 1.5rem;
+  border-radius: var(--radius-card);
+  background: var(--bg-paper);
+  border: 1px solid var(--border);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.pilih-empty-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.pilih-empty-sub {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.pilih-empty-btn {
+  margin-top: 8px;
+  padding: 10px 20px;
+  border-radius: 10px;
+  border: 1px solid rgba(66, 165, 245, 0.4);
+  background: rgba(66, 165, 245, 0.14);
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    transform 150ms ease;
+}
+
+.pilih-empty-btn:hover {
+  background: rgba(66, 165, 245, 0.24);
+  border-color: var(--primary);
+}
+
+.pilih-empty-btn:active {
+  transform: scale(0.97);
 }
 
 /* ---------- Page Heading (FigCraft 3208 & 3209) ---------- */
@@ -311,6 +444,19 @@
   }
 }
 
+@keyframes pilihSearchIn {
+  0% {
+    opacity: 0;
+    transform: translateY(26px) scale(0.96);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
 .pilih-header-in {
   animation: pilihHeaderIn 850ms var(--ease-expo-out) var(--d, 0ms) both;
 }
@@ -319,12 +465,17 @@
   animation: pilihReveal 950ms var(--ease-expo-out) var(--d, 0ms) both;
 }
 
+.pilih-search-in {
+  animation: pilihSearchIn 580ms var(--ease-expo-out) var(--d, 0ms) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .role-card,
   .role-card::before,
   .role-card__icon,
   .pilih-header-in,
-  .pilih-reveal {
+  .pilih-reveal,
+  .pilih-search-in {
     transition: none !important;
     animation: none !important;
   }
