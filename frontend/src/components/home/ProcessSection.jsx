@@ -33,8 +33,10 @@ const StepCard = React.memo(function StepCard({ step, stacked = false }) {
         />
       </div>
 
-      <h3 className="process-card-title">{step.title}</h3>
-      <p className="process-card-desc">{step.desc}</p>
+      <div className="process-card-copy">
+        <h3 className="process-card-title">{step.title}</h3>
+        <p className="process-card-desc">{step.desc}</p>
+      </div>
     </div>
   );
 });
