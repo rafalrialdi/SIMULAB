@@ -1,8 +1,19 @@
-import React, { useMemo } from "react";
-import { Routes, Route, Navigate, Link, useParams } from "react-router-dom";
+import React, { useLayoutEffect, useMemo } from "react";
+import { Routes, Route, Navigate, Link, useLocation, useParams } from "react-router-dom";
 import HomePage from "./pages/HomePage.jsx";
 import PilihRolePage from "./pages/PilihRolePage.jsx";
 import { ROLES } from "./data/roles.js";
+
+function ScrollToTop() {
+  const { pathname, hash } = useLocation();
+
+  useLayoutEffect(() => {
+    if (hash) return;
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [pathname, hash]);
+
+  return null;
+}
 
 const placeholderStyle = {
   minHeight: "100vh",
@@ -70,11 +81,14 @@ const SimulasiPlaceholder = React.memo(function SimulasiPlaceholder() {
 
 export default function App() {
   return (
-    <Routes>
-      <Route path="/" element={<HomePage />} />
-      <Route path="/pilih" element={<PilihRolePage />} />
-      <Route path="/simulasi/:slug" element={<SimulasiPlaceholder />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    <>
+      <ScrollToTop />
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/pilih" element={<PilihRolePage />} />
+        <Route path="/simulasi/:slug" element={<SimulasiPlaceholder />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </>
   );
 }
