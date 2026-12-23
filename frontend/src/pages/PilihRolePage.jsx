@@ -208,7 +208,7 @@ export default function PilihRolePage() {
             </div>
           </motion.div>
 
-          {/* Heading (FigCraft 3208 & 3209) */}
+          {/* Heading — Editorial Display Typography */}
           <section className="pilih-heading" aria-labelledby="pilih-role-heading">
             <motion.h1
               id="pilih-role-heading"
@@ -217,7 +217,8 @@ export default function PilihRolePage() {
               animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
               transition={{ duration: 0.78, delay: 0.14, ease: EXPO_EASE }}
             >
-              Pilih Role
+              <span className="pilih-title-lead">PILIH </span>
+              <span className="pilih-title-accent">ROLE</span>
             </motion.h1>
             <motion.p
               className="pilih-subtitle"
