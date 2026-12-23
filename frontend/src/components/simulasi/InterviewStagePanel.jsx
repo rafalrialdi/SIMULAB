@@ -126,6 +126,16 @@ const InterviewStagePanel = React.memo(function InterviewStagePanel({
 
           <div
             className={`sim-cv-dropzone ${cvFile ? "is-filled" : ""} ${dragOver ? "is-dragover" : ""}`}
+            role="button"
+            tabIndex={0}
+            aria-label={cvFile ? "Klik untuk mengganti file CV" : "Klik atau tarik file CV ke sini"}
+            onClick={() => fileInputRef.current?.click()}
+            onKeyDown={(e) => {
+              if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+                e.preventDefault();
+                fileInputRef.current?.click();
+              }
+            }}
             onDragOver={(e) => {
               e.preventDefault();
               setDragOver(true);
@@ -153,7 +163,10 @@ const InterviewStagePanel = React.memo(function InterviewStagePanel({
                 <button
                   type="button"
                   className="sim-cv-pick-btn"
-                  onClick={() => fileInputRef.current?.click()}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    fileInputRef.current?.click();
+                  }}
                 >
                   Pilih File CV
                 </button>
@@ -170,14 +183,20 @@ const InterviewStagePanel = React.memo(function InterviewStagePanel({
                   <button
                     type="button"
                     className="sim-outline-blue-btn"
-                    onClick={() => fileInputRef.current?.click()}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      fileInputRef.current?.click();
+                    }}
                   >
                     Ganti File
                   </button>
                   <button
                     type="button"
                     className="sim-outline-ghost-btn"
-                    onClick={() => onSelectCvFile(null)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onSelectCvFile(null);
+                    }}
                   >
                     Hapus
                   </button>

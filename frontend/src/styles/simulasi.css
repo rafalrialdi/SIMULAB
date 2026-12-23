@@ -1399,10 +1399,16 @@
   justify-content: center;
   text-align: center;
   gap: 12px;
+  cursor: pointer;
   transition:
     border-color 200ms ease,
     background 200ms ease,
     box-shadow 200ms ease;
+}
+
+.sim-cv-dropzone:hover {
+  border-color: rgba(66, 165, 245, 0.72);
+  background: linear-gradient(180deg, rgba(66, 165, 245, 0.2) 0%, rgba(18, 42, 74, 0.88) 100%);
 }
 
 .sim-cv-dropzone.is-filled {
