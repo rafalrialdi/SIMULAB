@@ -10,6 +10,9 @@ export const ROLES = [
     taskCategory: "TABEL & INTERPRETASI",
     taskExample: "Membersihkan dan menafsirkan tabel penjualan.",
     taskArt: "table",
+    pilihCategory: "ANALITIK DATA",
+    pilihDesc: "Bersihkan tabel penjualan, temukan pola, lalu tarik kesimpulan.",
+    pilihAspect: "Analisis data",
     stack: { x: 365, y: 0, w: 313, h: 301 },
   },
   {
@@ -23,6 +26,9 @@ export const ROLES = [
     taskCategory: "DEBUG & LOGIKA",
     taskExample: "Mencari bug dari potongan kode, merancang logika fitur.",
     taskArt: "code",
+    pilihCategory: "REKAYASA LUNAK",
+    pilihDesc: "Lacak bug dari potongan kode dan rancang logika fitur sebelum ditulis.",
+    pilihAspect: "Pemrograman",
     stack: { x: 316, y: 45, w: 314, h: 317 },
   },
   {
@@ -36,6 +42,9 @@ export const ROLES = [
     taskCategory: "RENCANA & COPY",
     taskExample: "Menyusun rencana kampanye, menulis teks iklan.",
     taskArt: "funnel",
+    pilihCategory: "PEMASARAN DIGITAL",
+    pilihDesc: "Susun rencana kampanye dan tulis teks iklan yang menjual.",
+    pilihAspect: "Kampanye",
     stack: { x: 260, y: 88, w: 323, h: 308 },
   },
   {
@@ -49,6 +58,9 @@ export const ROLES = [
     taskCategory: "ARTIKEL & SUNTING",
     taskExample: "Menulis artikel singkat, menyunting draf yang buruk.",
     taskArt: "text",
+    pilihCategory: "KONTEN & EDITORIAL",
+    pilihDesc: "Tulis artikel singkat dan sunting draf yang masih berantakan.",
+    pilihAspect: "Penulisan",
     stack: { x: 209, y: 136, w: 321, h: 312 },
   },
   {
@@ -62,6 +74,9 @@ export const ROLES = [
     taskCategory: "KELUHAN & ESKALASI",
     taskExample: "Menjawab keluhan pelanggan, menangani eskalasi.",
     taskArt: "chat",
+    pilihCategory: "LAYANAN PELANGGAN",
+    pilihDesc: "Jawab keluhan pelanggan dan tangani eskalasi dengan tenang.",
+    pilihAspect: "Komunikasi",
     stack: { x: 164, y: 194, w: 318, h: 315 },
   },
   {
@@ -75,6 +90,9 @@ export const ROLES = [
     taskCategory: "SCREENING & KASUS",
     taskExample: "Menyaring kandidat, menangani kasus karyawan.",
     taskArt: "list",
+    pilihCategory: "SUMBER DAYA MANUSIA",
+    pilihDesc: "Saring kandidat dan tangani kasus karyawan sesuai kebijakan.",
+    pilihAspect: "SDM",
     stack: { x: 99, y: 245, w: 328, h: 324 },
   },
   {
@@ -88,6 +106,9 @@ export const ROLES = [
     taskCategory: "REKONSILIASI & LAPORAN",
     taskExample: "Mencocokkan transaksi, menganalisis laporan keuangan.",
     taskArt: "table",
+    pilihCategory: "KEUANGAN",
+    pilihDesc: "Cocokkan transaksi dan analisis laporan keuangan perusahaan.",
+    pilihAspect: "Akuntansi",
     stack: { x: 48, y: 303, w: 334, h: 325 },
   },
   {
@@ -101,6 +122,9 @@ export const ROLES = [
     taskCategory: "JADWAL & RISIKO",
     taskExample: "Menyusun jadwal, menilai risiko, memprioritaskan tugas.",
     taskArt: "gantt",
+    pilihCategory: "MANAJEMEN PROYEK",
+    pilihDesc: "Susun jadwal, nilai risiko, dan prioritas tugas tim.",
+    pilihAspect: "Koordinasi",
     stack: { x: 0, y: 374, w: 321, h: 321 },
   },
 ];

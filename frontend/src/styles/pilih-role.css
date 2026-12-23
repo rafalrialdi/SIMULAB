@@ -1,0 +1,325 @@
+/* =====================================================================
+   Halaman Pilih Role (/pilih)
+   Visual: FigCraft Frame 3140 | Card Animation: Mentari UNPAM (.card + ::before + .card__icon)
+   ===================================================================== */
+
+.pilih-page {
+  min-height: 100vh;
+  background: var(--bg-default);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+.pilih-container {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: clamp(1rem, 2.2vw, 1.75rem) clamp(1rem, 3.3vw, 3rem) clamp(2.5rem, 5vw, 4rem);
+}
+
+/* ---------- Floating Header Bar (58px, FigCraft 3141) ---------- */
+.pilih-header {
+  height: 58px;
+  padding: 0 20px;
+  border-radius: var(--radius-md);
+  background: var(--bg-paper);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pilih-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  transition: opacity 200ms ease;
+}
+
+.pilih-brand:hover {
+  opacity: 0.88;
+}
+
+.pilih-brand-text {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.2vw, 1.85rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+}
+
+.pilih-theme-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.pilih-theme-icon:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* ---------- Blue Geometric Motif Banner (FigCraft 3145) ---------- */
+.pilih-banner {
+  position: relative;
+  margin-top: clamp(1rem, 1.8vw, 1.35rem);
+  width: 100%;
+  height: clamp(68px, 7.2vw, 102px);
+  border-radius: var(--radius-md);
+  background: linear-gradient(95deg, #1b7ae0 0%, #2b8ff2 48%, #2180e4 100%);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+
+.pilih-banner-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ---------- Page Heading (FigCraft 3208 & 3209) ---------- */
+.pilih-heading {
+  margin-top: clamp(1.5rem, 2.8vw, 2.25rem);
+}
+
+.pilih-title {
+  font-family: var(--font-sans);
+  font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+
+.pilih-subtitle {
+  margin-top: 6px;
+  font-family: var(--font-sans);
+  font-size: clamp(0.875rem, 1.05vw, 0.9375rem);
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* ---------- 8-Card Grid (4 col desktop -> 2 col tablet -> 1 col mobile) ---------- */
+.pilih-grid {
+  margin-top: clamp(1.5rem, 2.8vw, 2.25rem);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(1rem, 1.8vw, 1.5rem);
+}
+
+@media (max-width: 1099px) {
+  .pilih-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
+  .pilih-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Mentari UNPAM Card (.role-card + ::before + .role-card__icon) ---------- */
+.role-card-wrap {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+}
+
+.role-card {
+  --sub-color: #42a5f5;
+  --accent-color: #42a5f5;
+  position: relative;
+  width: 100%;
+  min-height: clamp(256px, 21vw, 296px);
+  background-color: var(--bg-paper);
+  border: 0;
+  border-radius: var(--radius-card);
+  padding: 25px;
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  text-align: left;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell,
+    "Open Sans", "Helvetica Neue", sans-serif;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.1s ease;
+}
+
+/* Lapisan aksen biru Mentari di belakang kartu */
+.role-card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 1px;
+  left: 1px;
+  width: 99%;
+  height: 99%;
+  border-radius: var(--radius-card);
+  background: var(--sub-color);
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.role-card:hover,
+.role-card:focus-visible {
+  box-shadow: var(--shadow-card-hover);
+}
+
+.role-card:hover::before,
+.role-card:focus-visible::before {
+  transform: rotate(4deg);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.role-card:active {
+  transform: scale(0.97);
+}
+
+.role-card-top {
+  display: flex;
+  flex-direction: column;
+}
+
+.role-card-cat {
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.58);
+}
+
+.role-card-name {
+  margin-top: 4px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
+  color: var(--primary);
+}
+
+.role-card-desc {
+  margin-top: 16px;
+  font-size: 13.5px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.role-card-bottom {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--divider);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.role-card-meta-row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.role-card-meta-label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--text-tertiary);
+}
+
+.role-card-meta-val {
+  display: block;
+  margin-top: 2px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #ffffff;
+}
+
+.role-card-action {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Ikon panah bulat Mentari (.card__icon): 40x40, -45deg (↗) -> 0deg (→) saat hover */
+.role-card__icon {
+  width: 40px;
+  height: 40px;
+  transform: rotate(-45deg);
+  transition: transform 0.3s ease;
+  flex-shrink: 0;
+}
+
+.role-card__icon .icon-bg {
+  fill: var(--accent-color);
+  opacity: 0.16;
+  transition: opacity 0.3s ease;
+}
+
+.role-card__icon .icon-stroke {
+  stroke: var(--accent-color);
+  transition: stroke 0.3s ease;
+}
+
+.role-card:hover .role-card__icon,
+.role-card:focus-visible .role-card__icon {
+  transform: rotate(0deg);
+}
+
+.role-card:hover .role-card__icon .icon-bg,
+.role-card:focus-visible .role-card__icon .icon-bg {
+  opacity: 0.28;
+}
+
+/* Entrance fadeIn (Mentari standard) */
+@keyframes pilihFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.pilih-fade-in {
+  animation: pilihFadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .role-card,
+  .role-card::before,
+  .role-card__icon,
+  .pilih-fade-in {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .role-card:hover::before,
+  .role-card:focus-visible::before {
+    transform: none !important;
+  }
+
+  .role-card:hover .role-card__icon,
+  .role-card:focus-visible .role-card__icon {
+    transform: rotate(-45deg) !important;
+  }
+
+  .role-card:active {
+    transform: none !important;
+  }
+}

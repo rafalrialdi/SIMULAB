@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import { Routes, Route, Navigate, Link, useParams } from "react-router-dom";
 import HomePage from "./pages/HomePage.jsx";
+import PilihRolePage from "./pages/PilihRolePage.jsx";
 import { ROLES } from "./data/roles.js";
 
 const placeholderStyle = {
@@ -27,23 +28,6 @@ const placeholderBtnStyle = {
   letterSpacing: "0.8px",
   textTransform: "uppercase",
 };
-
-const PilihRolePlaceholder = React.memo(function PilihRolePlaceholder() {
-  return (
-    <main style={placeholderStyle}>
-      <p style={{ color: "var(--primary)", fontSize: "12px", fontWeight: 700, letterSpacing: "1.4px" }}>
-        FASE 2 · SEGERA DIBUAT
-      </p>
-      <h1 style={{ fontSize: "36px", fontWeight: 700 }}>Halaman Pilih Role</h1>
-      <p style={{ color: "var(--text-secondary)", maxWidth: "460px" }}>
-        Halaman ini akan menampilkan 8 kartu role sesuai frame FigCraft 3140.
-      </p>
-      <Link to="/" style={placeholderBtnStyle}>
-        ← Kembali ke Homepage
-      </Link>
-    </main>
-  );
-});
 
 const SimulasiPlaceholder = React.memo(function SimulasiPlaceholder() {
   const { slug } = useParams();
@@ -88,7 +72,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
-      <Route path="/pilih" element={<PilihRolePlaceholder />} />
+      <Route path="/pilih" element={<PilihRolePage />} />
       <Route path="/simulasi/:slug" element={<SimulasiPlaceholder />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
