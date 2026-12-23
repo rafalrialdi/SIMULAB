@@ -463,24 +463,39 @@
   top: 0;
   left: 0;
   width: 678px;
-  height: 695px;
+  height: 650px;
   transform-origin: top left;
 }
 
-/* Stacked Cards (Lunix exact motion) */
+/* Stacked Visual Image Cards (Lunix 3D isometric shear + drag/throw motion) */
 .hero-stack-card {
   position: absolute;
-  border-radius: var(--radius-card);
-  background: var(--bg-paper);
-  border: 1px solid var(--border);
-  overflow: hidden;
   user-select: none;
   touch-action: none;
-  box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.45);
   cursor: grab;
   will-change: transform, opacity;
   opacity: 0;
   transform: translate(560px, -530px);
+  filter: drop-shadow(-14px 18px 20px rgba(0, 0, 0, 0.52));
+}
+
+.hero-stack-card-sheet {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #1a1a1a;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  transform: skewY(11.5deg);
+  transform-origin: top left;
+}
+
+.hero-stack-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
 }
 
 .hero-stack-card.is-entering {
@@ -493,22 +508,19 @@
   transform: translate(0, 0);
   transition:
     transform 700ms var(--ease-spring-snap),
-    box-shadow 300ms ease,
-    border-color 300ms ease;
+    filter 300ms ease;
 }
 
 .hero-stack-card.is-idle:hover {
-  transform: translate(116px, 28px);
-  border-color: rgba(66, 165, 245, 0.65);
-  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.65);
+  transform: translate(106px, 24px);
+  filter: drop-shadow(-20px 28px 28px rgba(0, 0, 0, 0.72));
 }
 
 .hero-stack-card.is-dragging {
   cursor: grabbing;
   opacity: 1;
   z-index: 100 !important;
-  border-color: var(--primary);
-  box-shadow: 0 30px 40px rgba(0, 0, 0, 0.45);
+  filter: drop-shadow(-24px 34px 36px rgba(0, 0, 0, 0.78));
   transition:
     left 900ms var(--ease-expo-out),
     top 900ms var(--ease-expo-out),
@@ -544,7 +556,7 @@
     opacity 700ms ease;
 }
 
-/* Bottom 4 Facts strip (in normal flow — NEVER overlaps CTA!) */
+/* Bottom 4 Facts strip — static info items (no hover effect) */
 .home-hero-facts {
   border-top: 1px solid var(--divider);
   padding-top: clamp(0.95rem, 2vh, 1.5rem);
@@ -554,31 +566,7 @@
 }
 
 .hero-fact-item {
-  transition: color 300ms ease;
-}
-
-.hero-fact-head {
-  display: flex;
-  align-items: center;
-}
-
-.hero-fact-dot-wrap {
-  display: inline-flex;
-  align-items: center;
-  width: 0;
-  margin-right: 0;
-  opacity: 0;
-  overflow: hidden;
-  transition:
-    width 500ms var(--ease-expo-out),
-    margin-right 500ms var(--ease-expo-out),
-    opacity 500ms var(--ease-expo-out);
-}
-
-.hero-fact-item:hover .hero-fact-dot-wrap {
-  width: 22px;
-  margin-right: 6px;
-  opacity: 1;
+  cursor: default;
 }
 
 .hero-fact-title {
@@ -588,11 +576,6 @@
   line-height: 1.3;
   letter-spacing: -0.02em;
   color: #ffffff;
-  transition: color 300ms ease;
-}
-
-.hero-fact-item:hover .hero-fact-title {
-  color: var(--primary);
 }
 
 .hero-fact-sub {
@@ -774,25 +757,25 @@
 
 .mobile-hero-card {
   position: relative;
-  flex: 0 0 min(272px, 78vw);
-  width: min(272px, 78vw);
-  height: 262px;
-  border-radius: 22px;
-  background: var(--bg-paper);
-  border: 1px solid var(--border);
+  flex: 0 0 min(286px, 80vw);
+  width: min(286px, 80vw);
+  aspect-ratio: 16 / 10;
+  border-radius: 6px;
+  background: #1a1a1a;
+  border: 1px solid rgba(255, 255, 255, 0.1);
   overflow: hidden;
-  text-align: left;
   padding: 0;
   scroll-snap-align: start;
-  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.55);
-  transition:
-    border-color 240ms ease,
-    transform 240ms var(--ease-expo-out);
+  box-shadow: 0 12px 26px -10px rgba(0, 0, 0, 0.65);
 }
 
-.mobile-hero-card:active {
-  transform: scale(0.98);
-  border-color: var(--primary);
+.mobile-hero-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+  user-select: none;
 }
 
 /* =====================================================================

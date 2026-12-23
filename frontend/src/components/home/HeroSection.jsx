@@ -1,186 +1,62 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
-import { ROLES, HERO_FACTS } from "../../data/roles.js";
+import { HERO_FACTS } from "../../data/roles.js";
 import { useInViewOnce } from "../../hooks/useHomepageMotion.js";
 import CtaButton from "./CtaButton.jsx";
 import Reveal from "./Reveal.jsx";
-import RoleIcon from "./RoleIcon.jsx";
 
-const STACK_SLOTS = ROLES.map((r) => r.stack);
+import cardImg1 from "../../assets/hero-cards/hero-card-1.jpg";
+import cardImg2 from "../../assets/hero-cards/hero-card-2.jpg";
+import cardImg3 from "../../assets/hero-cards/hero-card-3.jpg";
+import cardImg4 from "../../assets/hero-cards/hero-card-4.jpg";
+import cardImg5 from "../../assets/hero-cards/hero-card-5.jpg";
+import cardImg6 from "../../assets/hero-cards/hero-card-6.jpg";
+import cardImg7 from "../../assets/hero-cards/hero-card-7.jpg";
+import cardImg8 from "../../assets/hero-cards/hero-card-8.jpg";
+
+// 8 pure visual showcase cards (independent from the 8 roles, Lunix isometric image stack)
+// Ordered back (slot 0, top-right) -> front (slot 7, bottom-left) for strong tonal contrast
+const HERO_GALLERY = [
+  { id: "showcase-1", src: cardImg3, alt: "Meja kerja pengembangan perangkat lunak modern" },
+  { id: "showcase-2", src: cardImg6, alt: "Ruang kerja minimalis dengan laptop" },
+  { id: "showcase-3", src: cardImg7, alt: "Kolaborasi strategi dan diskusi tim profesional" },
+  { id: "showcase-4", src: cardImg4, alt: "Arsitektur kaca modern bernuansa biru" },
+  { id: "showcase-5", src: cardImg8, alt: "Interior kantor modern dilihat dari atas" },
+  { id: "showcase-6", src: cardImg1, alt: "Suasana studio kerja teknologi kontemporer" },
+  { id: "showcase-7", src: cardImg5, alt: "Persiapan wawancara kerja di ruang kantor" },
+  { id: "showcase-8", src: cardImg2, alt: "Tampilan layar metrik dan analitik performa" },
+];
+
+const STACK_SLOTS = [
+  { x: 348, y: 12, w: 324, h: 224 },
+  { x: 298, y: 58, w: 324, h: 224 },
+  { x: 248, y: 104, w: 324, h: 224 },
+  { x: 198, y: 150, w: 324, h: 224 },
+  { x: 148, y: 196, w: 324, h: 224 },
+  { x: 98, y: 242, w: 324, h: 224 },
+  { x: 48, y: 288, w: 324, h: 224 },
+  { x: 0, y: 334, w: 324, h: 224 },
+];
+
 const STACK_BASE_W = 678;
-const STACK_BASE_H = 695;
-
-const HeroCardContent = React.memo(function HeroCardContent({ role, compact = false }) {
-  return (
-    <>
-      <div
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          inset: 0,
-          background:
-            "linear-gradient(135deg, rgba(66,165,245,0.22) 0%, rgba(18,18,18,0) 68%)",
-          pointerEvents: "none",
-        }}
-      />
-
-      <div
-        style={{
-          position: "relative",
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "flex-start",
-          padding: compact ? "18px 18px 0" : "22px 24px 0",
-        }}
-      >
-        <span
-          style={{
-            fontFamily: "var(--font-display)",
-            fontSize: compact ? "38px" : "48px",
-            lineHeight: 1,
-            letterSpacing: "0.5px",
-            color: "rgba(255,255,255,0.28)",
-          }}
-        >
-          {role.index}
-        </span>
-        <span
-          aria-hidden="true"
-          style={{
-            width: compact ? "34px" : "40px",
-            height: compact ? "34px" : "40px",
-            borderRadius: "50%",
-            border: "1px solid rgba(66,165,245,0.5)",
-            background: "rgba(66,165,245,0.14)",
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            flexShrink: 0,
-          }}
-        >
-          <RoleIcon art={role.art} size={compact ? 16 : 18} color="#42A5F5" />
-        </span>
-      </div>
-
-      <div
-        style={{
-          position: "relative",
-          padding: compact ? "16px 18px 0" : "66px 24px 0",
-          display: "flex",
-          flexDirection: "column",
-          gap: "8px",
-        }}
-      >
-        <h3
-          style={{
-            fontFamily: "var(--font-body)",
-            fontSize: compact ? "18px" : "22px",
-            fontWeight: 700,
-            lineHeight: compact ? "22px" : "28px",
-            letterSpacing: "-0.4px",
-            color: "#FFFFFF",
-          }}
-        >
-          {role.name}
-        </h3>
-        <p
-          style={{
-            fontFamily: "var(--font-body)",
-            fontSize: compact ? "12px" : "13px",
-            lineHeight: "18px",
-            color: "rgba(255,255,255,0.68)",
-          }}
-        >
-          {role.shortSub}
-        </p>
-        <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", marginTop: "6px" }}>
-          {role.tags.map((tag) => (
-            <span
-              key={tag}
-              style={{
-                padding: "4px 10px",
-                borderRadius: "9999px",
-                border: "1px solid rgba(255,255,255,0.22)",
-                background: "rgba(255,255,255,0.04)",
-                fontFamily: "var(--font-body)",
-                fontSize: "10px",
-                fontWeight: 600,
-                lineHeight: "14px",
-                letterSpacing: "0.6px",
-                color: "rgba(255,255,255,0.8)",
-                textTransform: "uppercase",
-              }}
-            >
-              {tag}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      <div
-        style={{
-          position: "absolute",
-          left: compact ? "18px" : "24px",
-          right: compact ? "18px" : "24px",
-          bottom: compact ? "16px" : "20px",
-          paddingTop: "12px",
-          borderTop: "1px solid rgba(255,255,255,0.12)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: "8px",
-        }}
-      >
-        <span
-          style={{
-            fontFamily: "var(--font-body)",
-            fontSize: compact ? "11px" : "12px",
-            lineHeight: "16px",
-            color: "rgba(255,255,255,0.52)",
-          }}
-        >
-          {role.footerNote}
-        </span>
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 16 16"
-          fill="none"
-          aria-hidden="true"
-          style={{ flexShrink: 0 }}
-        >
-          <path
-            d="M4 12L12 4M12 4H5.5M12 4V10.5"
-            stroke="#42A5F5"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </div>
-    </>
-  );
-});
+const STACK_BASE_H = 650;
 
 const HeroSection = React.memo(function HeroSection({
   isTabletOrBelow = false,
   reducedMotion = false,
 }) {
-  const navigate = useNavigate();
   const [stackRef, stackVisible] = useInViewOnce(0.05, reducedMotion);
   const stackOuterRef = useRef(null);
-  const [stackBoxW, setStackBoxW] = useState(678);
+  const [stackBoxW, setStackBoxW] = useState(STACK_BASE_W);
 
-  const [order, setOrder] = useState(() => ROLES.map((_, idx) => idx));
+  const [order, setOrder] = useState(() => HERO_GALLERY.map((_, idx) => idx));
   const [cardPhase, setCardPhase] = useState(() => ({}));
   const [dragState, setDragState] = useState(null);
   const [throwVector, setThrowVector] = useState(null);
   const [entranceDone, setEntranceDone] = useState(reducedMotion);
 
-  // Mobile/tablet horizontal strip state (swipe + mouse drag + prev/next buttons)
+  // Mobile/tablet horizontal strip state
   const mobileStripRef = useRef(null);
   const mobileDragRef = useRef(null);
-  const mobileDraggedRecentlyRef = useRef(false);
   const [mobileDragging, setMobileDragging] = useState(false);
   const [mobileActiveIdx, setMobileActiveIdx] = useState(0);
 
@@ -203,8 +79,6 @@ const HeroSection = React.memo(function HeroSection({
     return () => ro.disconnect();
   }, [isTabletOrBelow]);
 
-  // Scale purely from right-column width so the 8 cards ALWAYS match FigCraft 6136 proportions
-  // at 1280px, 1366px, 1440px, and 1920px without shrinking into an empty middle gap
   const stackScale = useMemo(
     () => Math.min(1, Math.max(0.62, stackBoxW / STACK_BASE_W)),
     [stackBoxW]
@@ -219,7 +93,7 @@ const HeroSection = React.memo(function HeroSection({
 
   useEffect(() => {
     if (!stackVisible || entranceDone || reducedMotion) return undefined;
-    const maxDelay = 150 + 7 * 110 + 1300;
+    const maxDelay = 150 + (HERO_GALLERY.length - 1) * 110 + 1300;
     const t = window.setTimeout(() => setEntranceDone(true), maxDelay);
     timersRef.current.push(t);
     return () => window.clearTimeout(t);
@@ -230,11 +104,32 @@ const HeroSection = React.memo(function HeroSection({
     timersRef.current.push(id);
   }, []);
 
-  const handleCardClick = useCallback(
-    (role) => {
-      navigate(`/simulasi/${role.slug}`);
+  const cycleCardToBack = useCallback(
+    (cardIdx, dirX = -0.85, dirY = 0.52, startX = 0, startY = 0, rot = -6) => {
+      setThrowVector({ cardIdx, dx: dirX, dy: dirY, x: startX, y: startY, rot });
+      setCardPhase((prev) => ({ ...prev, [cardIdx]: "thrown" }));
+
+      schedule(() => {
+        setOrder((prev) => {
+          const rest = prev.filter((item) => item !== cardIdx);
+          return [cardIdx, ...rest];
+        });
+      }, 280);
+
+      schedule(() => {
+        setCardPhase((prev) => ({ ...prev, [cardIdx]: "hidden-reset" }));
+        setThrowVector((prev) => (prev?.cardIdx === cardIdx ? null : prev));
+      }, 1150);
+
+      schedule(() => {
+        setCardPhase((prev) => ({ ...prev, [cardIdx]: "reentering" }));
+      }, 1210);
+
+      schedule(() => {
+        setCardPhase((prev) => ({ ...prev, [cardIdx]: "idle" }));
+      }, 2610);
     },
-    [navigate]
+    [schedule]
   );
 
   const handleMobileScroll = useCallback(() => {
@@ -242,7 +137,7 @@ const HeroSection = React.memo(function HeroSection({
     if (!el) return;
     const firstCard = el.querySelector(".mobile-hero-card");
     const step = (firstCard?.getBoundingClientRect().width || 272) + 14;
-    const idx = Math.max(0, Math.min(ROLES.length - 1, Math.round(el.scrollLeft / step)));
+    const idx = Math.max(0, Math.min(HERO_GALLERY.length - 1, Math.round(el.scrollLeft / step)));
     setMobileActiveIdx(idx);
   }, []);
 
@@ -255,7 +150,7 @@ const HeroSection = React.memo(function HeroSection({
   }, []);
 
   const handleMobilePointerDown = useCallback((e) => {
-    if (e.pointerType === "touch") return; // native touch momentum is already smooth
+    if (e.pointerType === "touch") return;
     if (e.button !== 0) return;
     const el = mobileStripRef.current;
     if (!el) return;
@@ -264,7 +159,6 @@ const HeroSection = React.memo(function HeroSection({
       startScrollLeft: el.scrollLeft,
       moved: false,
     };
-    mobileDraggedRecentlyRef.current = false;
   }, []);
 
   const handleMobilePointerMove = useCallback((e) => {
@@ -274,7 +168,6 @@ const HeroSection = React.memo(function HeroSection({
     const dx = e.clientX - d.startX;
     if (Math.abs(dx) > 6) {
       d.moved = true;
-      mobileDraggedRecentlyRef.current = true;
       setMobileDragging(true);
     }
     if (d.moved) {
@@ -289,24 +182,24 @@ const HeroSection = React.memo(function HeroSection({
   }, []);
 
   const handlePointerDown = useCallback(
-    (e, roleIdx) => {
+    (e, cardIdx) => {
       if (reducedMotion || isTabletOrBelow) return;
       if (e.button !== 0 && e.pointerType === "mouse") return;
-      const phase = cardPhase[roleIdx];
+      const phase = cardPhase[cardIdx];
       if (phase === "thrown" || phase === "hidden-reset" || phase === "reentering") return;
 
       e.currentTarget.setPointerCapture(e.pointerId);
       const now = performance.now();
       dragRef.current = {
-        roleIdx,
+        cardIdx,
         pointerId: e.pointerId,
         startX: e.clientX,
         startY: e.clientY,
         samples: [{ x: e.clientX, y: e.clientY, t: now }],
         moved: false,
       };
-      setDragState({ roleIdx, x: 0, y: 0 });
-      setCardPhase((prev) => ({ ...prev, [roleIdx]: "dragging" }));
+      setDragState({ cardIdx, x: 0, y: 0 });
+      setCardPhase((prev) => ({ ...prev, [cardIdx]: "dragging" }));
     },
     [cardPhase, reducedMotion, isTabletOrBelow]
   );
@@ -326,17 +219,17 @@ const HeroSection = React.memo(function HeroSection({
       while (d.samples.length > 1 && d.samples[0].t < cutoff) {
         d.samples.shift();
       }
-      setDragState({ roleIdx: d.roleIdx, x: dx, y: dy });
+      setDragState({ cardIdx: d.cardIdx, x: dx, y: dy });
     },
     [stackScale]
   );
 
   const handlePointerUp = useCallback(
-    (e, role) => {
+    (e) => {
       const d = dragRef.current;
       if (!d || d.pointerId !== e.pointerId) return;
       dragRef.current = null;
-      const { roleIdx, startX, startY, samples, moved } = d;
+      const { cardIdx, startX, startY, samples, moved } = d;
 
       const inv = 1 / Math.max(0.5, stackScale);
       const x = (e.clientX - startX) * inv;
@@ -345,8 +238,7 @@ const HeroSection = React.memo(function HeroSection({
 
       if (!moved && dist < 8) {
         setDragState(null);
-        setCardPhase((prev) => ({ ...prev, [roleIdx]: "idle" }));
-        handleCardClick(role);
+        cycleCardToBack(cardIdx);
         return;
       }
 
@@ -359,46 +251,26 @@ const HeroSection = React.memo(function HeroSection({
 
       setDragState(null);
 
-      if (dist < 300 && speed < 1.6) {
-        setCardPhase((prev) => ({ ...prev, [roleIdx]: "returning-idle" }));
+      if (dist < 260 && speed < 1.5) {
+        setCardPhase((prev) => ({ ...prev, [cardIdx]: "returning-idle" }));
         schedule(() => {
-          setCardPhase((prev) => ({ ...prev, [roleIdx]: "idle" }));
+          setCardPhase((prev) => ({ ...prev, [cardIdx]: "idle" }));
         }, 720);
         return;
       }
 
       const len = Math.max(1, dist);
-      const dirX = speed >= 1.6 ? vx / Math.max(0.001, speed) : x / len;
-      const dirY = speed >= 1.6 ? vy / Math.max(0.001, speed) : y / len;
+      const dirX = speed >= 1.5 ? vx / Math.max(0.001, speed) : x / len;
+      const dirY = speed >= 1.5 ? vy / Math.max(0.001, speed) : y / len;
       const rot = Math.max(-14, Math.min(14, 0.03 * x));
 
-      setThrowVector({ roleIdx, dx: dirX, dy: dirY, x, y, rot });
-      setCardPhase((prev) => ({ ...prev, [roleIdx]: "thrown" }));
-
-      schedule(() => {
-        setOrder((prev) => {
-          const rest = prev.filter((item) => item !== roleIdx);
-          return [roleIdx, ...rest];
-        });
-      }, 280);
-
-      schedule(() => {
-        setCardPhase((prev) => ({ ...prev, [roleIdx]: "hidden-reset" }));
-        setThrowVector((prev) => (prev?.roleIdx === roleIdx ? null : prev));
-      }, 1150);
-
-      schedule(() => {
-        setCardPhase((prev) => ({ ...prev, [roleIdx]: "reentering" }));
-      }, 1210);
-
-      schedule(() => {
-        setCardPhase((prev) => ({ ...prev, [roleIdx]: "idle" }));
-      }, 2610);
+      cycleCardToBack(cardIdx, dirX, dirY, x, y, rot);
     },
-    [handleCardClick, schedule, stackScale]
+    [cycleCardToBack, schedule, stackScale]
   );
 
   const factsList = useMemo(() => HERO_FACTS, []);
+  const mobileGallery = useMemo(() => [...HERO_GALLERY].reverse(), []);
 
   return (
     <section id="home" className="home-hero">
@@ -423,7 +295,7 @@ const HeroSection = React.memo(function HeroSection({
             </Reveal>
           </div>
 
-          {/* Column 2: 8 Interactive Role Cards */}
+          {/* Column 2: 3D Isometric Stacked Visual Image Cards (Lunix style) */}
           <div className="home-hero-stack-outer" ref={stackOuterRef}>
             {isTabletOrBelow ? (
               <>
@@ -432,7 +304,7 @@ const HeroSection = React.memo(function HeroSection({
                     <button
                       type="button"
                       className="mobile-strip-btn"
-                      aria-label="Role sebelumnya"
+                      aria-label="Gambar sebelumnya"
                       disabled={mobileActiveIdx === 0}
                       onClick={() => scrollMobileBy(-1)}
                     >
@@ -449,8 +321,8 @@ const HeroSection = React.memo(function HeroSection({
                     <button
                       type="button"
                       className="mobile-strip-btn"
-                      aria-label="Role berikutnya"
-                      disabled={mobileActiveIdx === ROLES.length - 1}
+                      aria-label="Gambar berikutnya"
+                      disabled={mobileActiveIdx === mobileGallery.length - 1}
                       onClick={() => scrollMobileBy(1)}
                     >
                       <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -469,7 +341,7 @@ const HeroSection = React.memo(function HeroSection({
                 <div
                   ref={mobileStripRef}
                   className={`mobile-card-strip ${mobileDragging ? "is-dragging" : ""}`.trim()}
-                  aria-label="Daftar 8 role SimuLab"
+                  aria-label="Galeri visual SimuLab"
                   onScroll={handleMobileScroll}
                   onPointerDown={handleMobilePointerDown}
                   onPointerMove={handleMobilePointerMove}
@@ -477,21 +349,15 @@ const HeroSection = React.memo(function HeroSection({
                   onPointerLeave={handleMobilePointerUp}
                   onPointerCancel={handleMobilePointerUp}
                 >
-                  {ROLES.map((role) => (
-                    <button
-                      key={role.slug}
-                      type="button"
-                      className="mobile-hero-card"
-                      onClick={() => {
-                        if (mobileDraggedRecentlyRef.current) {
-                          mobileDraggedRecentlyRef.current = false;
-                          return;
-                        }
-                        handleCardClick(role);
-                      }}
-                    >
-                      <HeroCardContent role={role} compact />
-                    </button>
+                  {mobileGallery.map((item) => (
+                    <div key={item.id} className="mobile-hero-card">
+                      <img
+                        src={item.src}
+                        alt={item.alt}
+                        className="mobile-hero-card-img"
+                        draggable={false}
+                      />
+                    </div>
                   ))}
                 </div>
               </>
@@ -499,7 +365,7 @@ const HeroSection = React.memo(function HeroSection({
               <div
                 ref={stackRef}
                 className="home-hero-stack-stage"
-                aria-label="Tumpukan 8 kartu role SimuLab"
+                aria-label="Tumpukan kartu visual SimuLab"
                 style={{
                   width: `${Math.round(STACK_BASE_W * stackScale)}px`,
                   height: `${Math.round(STACK_BASE_H * stackScale)}px`,
@@ -509,13 +375,13 @@ const HeroSection = React.memo(function HeroSection({
                   className="home-hero-stack-canvas"
                   style={{ transform: `scale(${stackScale})` }}
                 >
-                  {order.map((roleIdx, slotIdx) => {
-                    const role = ROLES[roleIdx];
+                  {order.map((cardIdx, slotIdx) => {
+                    const item = HERO_GALLERY[cardIdx];
                     const slot = STACK_SLOTS[slotIdx];
-                    const explicitPhase = cardPhase[roleIdx];
-                    const isDragging = dragState?.roleIdx === roleIdx;
+                    const explicitPhase = cardPhase[cardIdx];
+                    const isDragging = dragState?.cardIdx === cardIdx;
                     const isThrown =
-                      throwVector?.roleIdx === roleIdx && explicitPhase === "thrown";
+                      throwVector?.cardIdx === cardIdx && explicitPhase === "thrown";
 
                     let className = "hero-stack-card";
                     const style = {
@@ -545,31 +411,38 @@ const HeroSection = React.memo(function HeroSection({
                     } else if (entranceDone || explicitPhase === "idle") {
                       className += " is-idle";
                     } else if (stackVisible) {
-                      const delay = 150 + (7 - slotIdx) * 110;
+                      const delay = 150 + (HERO_GALLERY.length - 1 - slotIdx) * 110;
                       className += " is-entering";
                       style.transition = `transform 1300ms cubic-bezier(0.2,1.15,0.35,1) ${delay}ms, opacity 700ms ease ${delay}ms`;
                     }
 
                     return (
                       <div
-                        key={role.slug}
+                        key={item.id}
                         role="button"
                         tabIndex={0}
-                        aria-label={`Mulai simulasi ${role.name}`}
+                        aria-label={`Geser kartu: ${item.alt}`}
                         className={className}
                         style={style}
-                        onPointerDown={(e) => handlePointerDown(e, roleIdx)}
+                        onPointerDown={(e) => handlePointerDown(e, cardIdx)}
                         onPointerMove={handlePointerMove}
-                        onPointerUp={(e) => handlePointerUp(e, role)}
-                        onPointerCancel={(e) => handlePointerUp(e, role)}
+                        onPointerUp={handlePointerUp}
+                        onPointerCancel={handlePointerUp}
                         onKeyDown={(e) => {
                           if (e.key === "Enter" || e.key === " ") {
                             e.preventDefault();
-                            handleCardClick(role);
+                            cycleCardToBack(cardIdx);
                           }
                         }}
                       >
-                        <HeroCardContent role={role} />
+                        <div className="hero-stack-card-sheet">
+                          <img
+                            src={item.src}
+                            alt={item.alt}
+                            className="hero-stack-card-img"
+                            draggable={false}
+                          />
+                        </div>
                       </div>
                     );
                   })}
@@ -579,7 +452,7 @@ const HeroSection = React.memo(function HeroSection({
           </div>
         </div>
 
-        {/* Bottom 4 Facts strip — normal flow, NEVER overlaps CTA */}
+        {/* Bottom 4 Facts strip — static info items (no hover effect) */}
         <div className="home-hero-facts">
           {factsList.map((fact, idx) => (
             <Reveal
@@ -589,21 +462,7 @@ const HeroSection = React.memo(function HeroSection({
               reducedMotion={reducedMotion}
             >
               <div className="hero-fact-item">
-                <div className="hero-fact-head">
-                  <span className="hero-fact-dot-wrap" aria-hidden="true">
-                    <svg width="16" height="16" viewBox="0 0 18 18" fill="none">
-                      <circle cx="9" cy="9" r="8" fill="rgba(66,165,245,0.2)" />
-                      <path
-                        d="M5.5 9.2L7.8 11.5L12.5 6.8"
-                        stroke="#42A5F5"
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </span>
-                  <span className="hero-fact-title">{fact.label}</span>
-                </div>
+                <div className="hero-fact-title">{fact.label}</div>
                 <p className="hero-fact-sub">{fact.sub}</p>
               </div>
             </Reveal>
