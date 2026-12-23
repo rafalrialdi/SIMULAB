@@ -1236,10 +1236,6 @@
   border: 1px solid rgba(255, 255, 255, 0.12);
   overflow: hidden;
   box-shadow: 0 14px 34px -16px rgba(0, 0, 0, 0.72);
-  transition:
-    transform 700ms var(--ease-expo-out),
-    border-color 350ms ease,
-    box-shadow 450ms ease;
 }
 
 .process-card-img {
@@ -1248,17 +1244,6 @@
   object-fit: cover;
   object-position: top center;
   display: block;
-  transition: transform 900ms var(--ease-expo-out);
-}
-
-.process-card:hover .process-card-panel {
-  transform: translateY(-6px);
-  border-color: rgba(66, 165, 245, 0.45);
-  box-shadow: 0 22px 42px -16px rgba(0, 0, 0, 0.85);
-}
-
-.process-card:hover .process-card-img {
-  transform: scale(1.04);
 }
 
 .process-card-title {
