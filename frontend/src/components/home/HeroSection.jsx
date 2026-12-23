@@ -428,12 +428,6 @@ const HeroSection = React.memo(function HeroSection({
             {isTabletOrBelow ? (
               <>
                 <div className="mobile-strip-bar">
-                  <span className="mobile-strip-meta">
-                    <span>GESER ROLE</span>
-                    <span className="mobile-strip-counter">
-                      {String(mobileActiveIdx + 1).padStart(2, "0")} / {String(ROLES.length).padStart(2, "0")}
-                    </span>
-                  </span>
                   <div className="mobile-strip-nav">
                     <button
                       type="button"
