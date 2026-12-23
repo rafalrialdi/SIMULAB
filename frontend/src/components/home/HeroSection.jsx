@@ -65,7 +65,7 @@ const HeroCardContent = React.memo(function HeroCardContent({ role, compact = fa
       <div
         style={{
           position: "relative",
-          padding: compact ? "22px 18px 0" : "66px 24px 0",
+          padding: compact ? "16px 18px 0" : "66px 24px 0",
           display: "flex",
           flexDirection: "column",
           gap: "8px",
@@ -177,6 +177,13 @@ const HeroSection = React.memo(function HeroSection({
   const [throwVector, setThrowVector] = useState(null);
   const [entranceDone, setEntranceDone] = useState(reducedMotion);
 
+  // Mobile/tablet horizontal strip state (swipe + mouse drag + prev/next buttons)
+  const mobileStripRef = useRef(null);
+  const mobileDragRef = useRef(null);
+  const mobileDraggedRecentlyRef = useRef(false);
+  const [mobileDragging, setMobileDragging] = useState(false);
+  const [mobileActiveIdx, setMobileActiveIdx] = useState(0);
+
   const dragRef = useRef(null);
   const timersRef = useRef([]);
 
@@ -229,6 +236,57 @@ const HeroSection = React.memo(function HeroSection({
     },
     [navigate]
   );
+
+  const handleMobileScroll = useCallback(() => {
+    const el = mobileStripRef.current;
+    if (!el) return;
+    const firstCard = el.querySelector(".mobile-hero-card");
+    const step = (firstCard?.getBoundingClientRect().width || 272) + 14;
+    const idx = Math.max(0, Math.min(ROLES.length - 1, Math.round(el.scrollLeft / step)));
+    setMobileActiveIdx(idx);
+  }, []);
+
+  const scrollMobileBy = useCallback((dir) => {
+    const el = mobileStripRef.current;
+    if (!el) return;
+    const firstCard = el.querySelector(".mobile-hero-card");
+    const step = (firstCard?.getBoundingClientRect().width || 272) + 14;
+    el.scrollBy({ left: dir * step, behavior: "smooth" });
+  }, []);
+
+  const handleMobilePointerDown = useCallback((e) => {
+    if (e.pointerType === "touch") return; // native touch momentum is already smooth
+    if (e.button !== 0) return;
+    const el = mobileStripRef.current;
+    if (!el) return;
+    mobileDragRef.current = {
+      startX: e.clientX,
+      startScrollLeft: el.scrollLeft,
+      moved: false,
+    };
+    mobileDraggedRecentlyRef.current = false;
+  }, []);
+
+  const handleMobilePointerMove = useCallback((e) => {
+    const d = mobileDragRef.current;
+    const el = mobileStripRef.current;
+    if (!d || !el) return;
+    const dx = e.clientX - d.startX;
+    if (Math.abs(dx) > 6) {
+      d.moved = true;
+      mobileDraggedRecentlyRef.current = true;
+      setMobileDragging(true);
+    }
+    if (d.moved) {
+      el.scrollLeft = d.startScrollLeft - dx;
+    }
+  }, []);
+
+  const handleMobilePointerUp = useCallback(() => {
+    if (!mobileDragRef.current) return;
+    mobileDragRef.current = null;
+    setMobileDragging(false);
+  }, []);
 
   const handlePointerDown = useCallback(
     (e, roleIdx) => {
@@ -368,29 +426,81 @@ const HeroSection = React.memo(function HeroSection({
           {/* Column 2: 8 Interactive Role Cards */}
           <div className="home-hero-stack-outer" ref={stackOuterRef}>
             {isTabletOrBelow ? (
-              <div className="mobile-card-strip" aria-label="Daftar 8 role SimuLab">
-                {ROLES.map((role) => (
-                  <button
-                    key={role.slug}
-                    type="button"
-                    onClick={() => handleCardClick(role)}
-                    style={{
-                      position: "relative",
-                      flex: "0 0 256px",
-                      height: "242px",
-                      borderRadius: "25px",
-                      background: "var(--bg-paper)",
-                      border: "1px solid var(--border)",
-                      overflow: "hidden",
-                      textAlign: "left",
-                      padding: 0,
-                      scrollSnapAlign: "start",
-                    }}
-                  >
-                    <HeroCardContent role={role} compact />
-                  </button>
-                ))}
-              </div>
+              <>
+                <div className="mobile-strip-bar">
+                  <span className="mobile-strip-meta">
+                    <span>GESER ROLE</span>
+                    <span className="mobile-strip-counter">
+                      {String(mobileActiveIdx + 1).padStart(2, "0")} / {String(ROLES.length).padStart(2, "0")}
+                    </span>
+                  </span>
+                  <div className="mobile-strip-nav">
+                    <button
+                      type="button"
+                      className="mobile-strip-btn"
+                      aria-label="Role sebelumnya"
+                      disabled={mobileActiveIdx === 0}
+                      onClick={() => scrollMobileBy(-1)}
+                    >
+                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path
+                          d="M10 3.5L5.5 8L10 12.5"
+                          stroke="currentColor"
+                          strokeWidth="1.7"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      className="mobile-strip-btn"
+                      aria-label="Role berikutnya"
+                      disabled={mobileActiveIdx === ROLES.length - 1}
+                      onClick={() => scrollMobileBy(1)}
+                    >
+                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path
+                          d="M6 3.5L10.5 8L6 12.5"
+                          stroke="currentColor"
+                          strokeWidth="1.7"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div
+                  ref={mobileStripRef}
+                  className={`mobile-card-strip ${mobileDragging ? "is-dragging" : ""}`.trim()}
+                  aria-label="Daftar 8 role SimuLab"
+                  onScroll={handleMobileScroll}
+                  onPointerDown={handleMobilePointerDown}
+                  onPointerMove={handleMobilePointerMove}
+                  onPointerUp={handleMobilePointerUp}
+                  onPointerLeave={handleMobilePointerUp}
+                  onPointerCancel={handleMobilePointerUp}
+                >
+                  {ROLES.map((role) => (
+                    <button
+                      key={role.slug}
+                      type="button"
+                      className="mobile-hero-card"
+                      onClick={() => {
+                        if (mobileDraggedRecentlyRef.current) {
+                          mobileDraggedRecentlyRef.current = false;
+                          return;
+                        }
+                        handleCardClick(role);
+                      }}
+                    >
+                      <HeroCardContent role={role} compact />
+                    </button>
+                  ))}
+                </div>
+              </>
             ) : (
               <div
                 ref={stackRef}
