@@ -1,18 +1,53 @@
-import React, { useLayoutEffect, useMemo } from "react";
+import React, { useEffect, useLayoutEffect, useMemo } from "react";
 import { Routes, Route, Navigate, Link, useLocation, useParams } from "react-router-dom";
+import Lenis from "lenis";
+import "lenis/dist/lenis.css";
 import HomePage from "./pages/HomePage.jsx";
 import PilihRolePage from "./pages/PilihRolePage.jsx";
 import { ROLES } from "./data/roles.js";
+import { useReducedMotion } from "./hooks/useHomepageMotion.js";
+import { setLenisInstance, scrollToTopImmediate } from "./lib/lenis.js";
 
-function ScrollToTop() {
+function SmoothScrollManager() {
   const { pathname, hash, key } = useLocation();
+  const reducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (reducedMotion) {
+      setLenisInstance(null);
+      return undefined;
+    }
+
+    const lenis = new Lenis({
+      duration: 1.15,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      wheelMultiplier: 1,
+      touchMultiplier: 1.5,
+    });
+
+    setLenisInstance(lenis);
+
+    let rafId = 0;
+    const raf = (time) => {
+      lenis.raf(time);
+      rafId = window.requestAnimationFrame(raf);
+    };
+    rafId = window.requestAnimationFrame(raf);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      setLenisInstance(null);
+      lenis.destroy();
+    };
+  }, [reducedMotion]);
 
   useLayoutEffect(() => {
     if ("scrollRestoration" in window.history) {
       window.history.scrollRestoration = "manual";
     }
     if (hash) return;
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    scrollToTopImmediate();
   }, [pathname, hash, key]);
 
   return null;
@@ -85,7 +120,7 @@ const SimulasiPlaceholder = React.memo(function SimulasiPlaceholder() {
 export default function App() {
   return (
     <>
-      <ScrollToTop />
+      <SmoothScrollManager />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/pilih" element={<PilihRolePage />} />

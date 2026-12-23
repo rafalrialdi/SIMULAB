@@ -1,5 +1,6 @@
 import React, { useCallback, useLayoutEffect } from "react";
 import { useViewportInfo, useReducedMotion } from "../hooks/useHomepageMotion.js";
+import { scrollToSelector, scrollToTopImmediate } from "../lib/lenis.js";
 import HomeHeader from "../components/home/HomeHeader.jsx";
 import HeroSection from "../components/home/HeroSection.jsx";
 import StatsSection from "../components/home/StatsSection.jsx";
@@ -17,17 +18,14 @@ export default function HomePage() {
 
   useLayoutEffect(() => {
     if (!window.location.hash) {
-      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      scrollToTopImmediate();
     }
   }, []);
 
   const handleAnchorClick = useCallback((e, href) => {
     if (!href?.startsWith("#")) return;
     e.preventDefault();
-    const target = document.querySelector(href);
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    scrollToSelector(href);
   }, []);
 
   return (
