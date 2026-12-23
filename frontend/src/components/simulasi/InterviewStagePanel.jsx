@@ -36,15 +36,17 @@ const InterviewStagePanel = React.memo(function InterviewStagePanel({
   onContinueToStep5,
 }) {
   const fileInputRef = useRef(null);
-  const messagesEndRef = useRef(null);
+  const messagesListRef = useRef(null);
   const [dragOver, setDragOver] = useState(false);
   const [fileError, setFileError] = useState("");
   const [draftMessage, setDraftMessage] = useState("");
 
+  // Scroll ONLY the internal chat box — never touch outer window scroll (prevents scroll-to-top with Lenis)
   useEffect(() => {
-    if (phase === "chat") {
-      messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-    }
+    if (phase !== "chat") return;
+    const listEl = messagesListRef.current;
+    if (!listEl) return;
+    listEl.scrollTo({ top: listEl.scrollHeight, behavior: "smooth" });
   }, [phase, transcript.length, isSendingChat]);
 
   const validateAndSetCv = useCallback(
@@ -251,7 +253,7 @@ const InterviewStagePanel = React.memo(function InterviewStagePanel({
           </div>
 
           {/* Messages List */}
-          <div className="sim-chat-messages" data-lenis-prevent>
+          <div ref={messagesListRef} className="sim-chat-messages">
             {transcript.map((msg, idx) => {
               const isUser = msg.from === "user";
               return (
@@ -300,7 +302,6 @@ const InterviewStagePanel = React.memo(function InterviewStagePanel({
               </motion.div>
             )}
 
-            <div ref={messagesEndRef} />
           </div>
 
           {interviewEnded && (
@@ -315,7 +316,7 @@ const InterviewStagePanel = React.memo(function InterviewStagePanel({
             <div className="sim-chat-composer">
               <input
                 type="text"
-                className="sim-chat-input"
+                className={`sim-chat-input ${isSendingChat ? "is-sending" : ""}`}
                 placeholder={
                   interviewEnded
                     ? "Interview selesai — silakan lanjut ke Tahap 5"
@@ -323,8 +324,13 @@ const InterviewStagePanel = React.memo(function InterviewStagePanel({
                 }
                 value={draftMessage}
                 maxLength={MAX_CHAT_CHARS}
-                disabled={isSendingChat || interviewEnded}
-                onChange={(e) => setDraftMessage(e.target.value.slice(0, MAX_CHAT_CHARS))}
+                readOnly={isSendingChat}
+                disabled={interviewEnded}
+                aria-busy={isSendingChat}
+                onChange={(e) => {
+                  if (isSendingChat) return;
+                  setDraftMessage(e.target.value.slice(0, MAX_CHAT_CHARS));
+                }}
                 aria-label="Tulis jawaban interview"
               />
               <button
