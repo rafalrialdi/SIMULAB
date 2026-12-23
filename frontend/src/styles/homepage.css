@@ -1224,39 +1224,34 @@
 }
 
 /* =====================================================================
-   7. CONTOH TUGAS (#tugas) — Fluid Infinite Drag Carousel
+   7. CONTOH TUGAS (#tugas) — Exact 3 Cards Fluid Grid (FigCraft 6731)
    ===================================================================== */
 .examples-section {
   width: 100%;
   background: var(--bg-default);
-  padding-block: clamp(4rem, 8vw, 7rem);
+  padding-block: clamp(3.5rem, 7vw, 6rem);
   overflow: hidden;
 }
 
-.examples-viewport {
-  margin-top: clamp(2.5rem, 5vw, 4rem);
-  overflow: hidden;
-  width: 100%;
+.examples-grid {
+  margin-top: clamp(2rem, 4vw, 3.25rem);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 1.5rem);
+  align-items: stretch;
 }
 
-.examples-track {
-  display: flex;
-  gap: 24px;
-  cursor: grab;
-  touch-action: pan-y;
-  user-select: none;
-  will-change: transform;
-}
-
-.examples-track.is-dragging {
-  cursor: grabbing;
+@media (max-width: 1023px) and (min-width: 768px) {
+  .examples-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .example-card {
   position: relative;
-  flex: 0 0 clamp(300px, 29.5vw, 424px);
-  width: clamp(300px, 29.5vw, 424px);
-  min-height: clamp(560px, 44vw, 660px);
+  width: 100%;
+  height: 100%;
+  min-height: clamp(460px, 37vw, 540px);
   border-radius: var(--radius-card);
   background: var(--bg-paper);
   border: 1px solid var(--border);
@@ -1265,19 +1260,21 @@
   flex-direction: column;
   transition:
     border-color 300ms ease,
-    box-shadow 400ms var(--ease-expo-out);
+    box-shadow 400ms var(--ease-expo-out),
+    transform 500ms var(--ease-expo-out);
 }
 
 .example-card:hover {
   border-color: rgba(66, 165, 245, 0.55);
   box-shadow: var(--shadow-card-hover);
+  transform: translateY(-4px);
 }
 
 .example-card-grad {
   position: absolute;
-  inset: 20px;
-  border-radius: 20px;
-  background: linear-gradient(180deg, rgba(66, 165, 245, 0) 23.08%, rgba(66, 165, 245, 0.55) 100%);
+  inset: 16px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(66, 165, 245, 0) 24%, rgba(66, 165, 245, 0.52) 100%);
   transition: inset 700ms var(--ease-expo-out);
   pointer-events: none;
 }
@@ -1292,12 +1289,129 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding: clamp(1.75rem, 3vw, 2.75rem);
-  transition: transform 1400ms var(--ease-expo-out);
+  padding: clamp(1.4rem, 2.2vw, 2rem);
+  transition: transform 1100ms var(--ease-expo-out);
 }
 
 .example-card:hover .example-card-inner {
-  transform: scale(1.02);
+  transform: scale(1.015);
+}
+
+.example-card-index {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(3.4rem, 4.8vw, 4.75rem);
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  color: rgba(255, 255, 255, 0.2);
+}
+
+.example-card-tag {
+  align-self: flex-start;
+  display: inline-flex;
+  margin-top: 10px;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 15px;
+  letter-spacing: 0.6px;
+  color: #ffffff;
+}
+
+.example-card-art {
+  margin-top: 18px;
+  height: 96px;
+}
+
+.example-card-text {
+  margin-top: 18px;
+  font-family: var(--font-body);
+  font-size: clamp(1rem, 1.3vw, 1.2rem);
+  font-weight: 500;
+  line-height: 1.38;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.example-card-answer {
+  margin-top: 16px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.example-card-answer-label {
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 14px;
+  letter-spacing: 1px;
+  color: var(--text-tertiary);
+  margin-bottom: 8px;
+}
+
+.example-card-answer-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.example-card-answer-lines span {
+  display: block;
+  height: 4px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.example-card-actions {
+  margin-top: 12px;
+  margin-bottom: 18px;
+}
+
+.example-card-skip {
+  display: inline-flex;
+  padding: 5px 14px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  letter-spacing: 0.3px;
+  color: var(--text-secondary);
+}
+
+.example-card-caption {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.example-card-role {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 22px;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.example-card-sub {
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 20px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.examples-hint {
+  margin-top: 24px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+  letter-spacing: 0.2px;
+  color: var(--text-tertiary);
 }
 
 /* =====================================================================

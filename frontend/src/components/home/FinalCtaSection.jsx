@@ -117,15 +117,16 @@ const FinalCtaSection = React.memo(function FinalCtaSection({ isMobile, reducedM
 
       <div className="home-container final-cta-content">
         <Reveal delay={0} threshold={0.15} reducedMotion={reducedMotion}>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: "10px" }}>
-            <span className="status-dot-wrap" aria-hidden="true">
-              <span className="status-dot-ping" />
-              <span className="status-dot-core" />
-            </span>
-            <span style={{ fontSize: "16px", lineHeight: "24px", color: "#FFFFFF" }}>
-              Tanpa login
-            </span>
-          </div>
+          <p
+            style={{
+              fontSize: "16px",
+              lineHeight: "24px",
+              color: "#FFFFFF",
+              letterSpacing: "-0.02em",
+            }}
+          >
+            Tanpa login
+          </p>
         </Reveal>
 
         <Reveal delay={140} threshold={0.15} reducedMotion={reducedMotion}>
