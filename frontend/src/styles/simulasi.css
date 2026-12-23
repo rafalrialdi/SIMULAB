@@ -1501,7 +1501,8 @@
 }
 
 .sim-cv-privacy strong {
-  color: var(--warning);
+  color: rgba(255, 255, 255, 0.88);
+  font-weight: 600;
   letter-spacing: 0.04em;
   margin-right: 6px;
 }
