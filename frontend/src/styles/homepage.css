@@ -411,6 +411,17 @@
   gap: clamp(1.25rem, 2.5vw, 2.25rem);
 }
 
+.home-hero-cta-wrap {
+  margin-left: clamp(5px, 0.58vw, 9px);
+}
+
+@media (max-width: 479px) {
+  .home-hero-cta-wrap {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
 .home-hero-title {
   font-family: var(--font-display);
   font-weight: 400;
@@ -1217,19 +1228,83 @@
 }
 
 .process-card-panel {
-  transition: transform 700ms var(--ease-expo-out);
+  position: relative;
+  width: 100%;
+  aspect-ratio: 444.83 / 270.52;
+  border-radius: 22px;
+  background: #141414;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  box-shadow: 0 14px 34px -16px rgba(0, 0, 0, 0.72);
+  transition:
+    transform 700ms var(--ease-expo-out),
+    border-color 350ms ease,
+    box-shadow 450ms ease;
+}
+
+.process-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+  transition: transform 900ms var(--ease-expo-out);
 }
 
 .process-card:hover .process-card-panel {
   transform: translateY(-6px);
+  border-color: rgba(66, 165, 245, 0.45);
+  box-shadow: 0 22px 42px -16px rgba(0, 0, 0, 0.85);
 }
 
-.process-card-art {
-  transition: transform 900ms var(--ease-expo-out);
-}
-
-.process-card:hover .process-card-art {
+.process-card:hover .process-card-img {
   transform: scale(1.04);
+}
+
+.process-card-meta {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.process-card-num {
+  font-family: var(--font-num);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--primary);
+}
+
+.process-card-chip {
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: rgba(66, 165, 245, 0.12);
+  border: 1px solid rgba(66, 165, 245, 0.28);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.7px;
+  color: var(--primary-light);
+  white-space: nowrap;
+}
+
+.process-card-title {
+  margin-top: 8px;
+  font-family: var(--font-body);
+  font-size: clamp(1.25rem, 1.6vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.process-card-desc {
+  margin-top: 6px;
+  font-family: var(--font-body);
+  font-size: clamp(0.95rem, 1.15vw, 1.125rem);
+  line-height: 1.55;
+  color: var(--text-secondary);
 }
 
 /* =====================================================================

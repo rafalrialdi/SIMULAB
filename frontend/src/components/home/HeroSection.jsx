@@ -289,7 +289,9 @@ const HeroSection = React.memo(function HeroSection({
             </h1>
 
             <Reveal delay={280} threshold={0.05} reducedMotion={reducedMotion}>
-              <CtaButton to="/pilih" />
+              <div className="home-hero-cta-wrap">
+                <CtaButton to="/pilih" />
+              </div>
             </Reveal>
           </div>
 

@@ -1,125 +1,45 @@
 import React, { useState, useEffect, useRef } from "react";
 import { PROCESS_STEPS } from "../../data/roles.js";
 import Reveal from "./Reveal.jsx";
-import MockArt from "./MockArt.jsx";
 
-const STEP_BG = {
-  "primary-grad": "linear-gradient(135deg, #3F9DE9 0%, rgba(66,165,245,0.75) 100%)",
-  "secondary-grad": "linear-gradient(135deg, #1870C8 0%, rgba(25,118,210,0.75) 100%)",
-  elevated: "#252525",
-  primary: "#42A5F5",
-  "success-grad": "linear-gradient(135deg, #7BBD7D 0%, rgba(129,199,132,0.75) 100%)",
+import stage1Img from "../../assets/process-stages/stage-1-pilih-role.png";
+import stage2Img from "../../assets/process-stages/stage-2-tugas.png";
+import stage3Img from "../../assets/process-stages/stage-3-cv.png";
+import stage4Img from "../../assets/process-stages/stage-4-interview.png";
+import stage5Img from "../../assets/process-stages/stage-5-hasil.png";
+
+const STAGE_IMAGES = {
+  "01": stage1Img,
+  "02": stage2Img,
+  "03": stage3Img,
+  "04": stage4Img,
+  "05": stage5Img,
 };
 
 const StepCard = React.memo(function StepCard({ step, stacked = false }) {
-  const numColor = step.dark ? "rgba(11,27,43,0.45)" : "rgba(255,255,255,0.35)";
-  const chipBg = step.dark ? "rgba(11,27,43,0.14)" : "rgba(255,255,255,0.16)";
-  const chipBorder = step.dark ? "rgba(11,27,43,0.25)" : "rgba(255,255,255,0.28)";
-  const chipColor = step.dark ? "#0B1B2B" : "#FFFFFF";
-  const subColor = step.dark ? "rgba(11,27,43,0.82)" : "rgba(255,255,255,0.9)";
-  const artAccent = step.dark ? "#0B1B2B" : "#42A5F5";
-  const artBase = step.dark ? "rgba(11,27,43,0.22)" : "rgba(255,255,255,0.22)";
+  const stageImg = STAGE_IMAGES[step.num];
 
   return (
     <div
       className="process-card"
       style={stacked ? { flex: "1 1 auto", width: "100%" } : undefined}
     >
-      <div
-        className="process-card-panel"
-        style={{
-          position: "relative",
-          width: "100%",
-          aspectRatio: "444.83 / 270.52",
-          borderRadius: "25px",
-          background: STEP_BG[step.variant],
-          padding: "clamp(1.25rem, 2vw, 1.75rem)",
-          overflow: "hidden",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "flex-start",
-          }}
-        >
-          <span
-            style={{
-              fontFamily: "var(--font-num)",
-              fontSize: "clamp(3.2rem, 5.4vw, 5.25rem)",
-              fontWeight: 600,
-              lineHeight: 1,
-              letterSpacing: "-0.04em",
-              color: numColor,
-            }}
-          >
-            {step.num}
-          </span>
-          <span
-            style={{
-              marginTop: "6px",
-              padding: "5px 12px",
-              borderRadius: "9999px",
-              background: chipBg,
-              border: `1px solid ${chipBorder}`,
-              fontSize: "11px",
-              fontWeight: 700,
-              lineHeight: "16px",
-              letterSpacing: "0.8px",
-              color: chipColor,
-              whiteSpace: "nowrap",
-            }}
-          >
-            {step.chip}
-          </span>
-        </div>
-
-        <div>
-          <p
-            style={{
-              fontSize: "14px",
-              fontWeight: 600,
-              lineHeight: "20px",
-              color: subColor,
-              marginBottom: "12px",
-            }}
-          >
-            {step.sub}
-          </p>
-          <div className="process-card-art">
-            <MockArt kind={step.art} height={58} accent={artAccent} base={artBase} />
-          </div>
-        </div>
+      <div className="process-card-panel">
+        <img
+          src={stageImg}
+          alt={`Tahap ${step.num} — ${step.title}`}
+          className="process-card-img"
+          draggable={false}
+        />
       </div>
 
-      <h3
-        style={{
-          marginTop: "20px",
-          fontFamily: "var(--font-body)",
-          fontSize: "clamp(1.25rem, 1.6vw, 1.5rem)",
-          fontWeight: 700,
-          lineHeight: 1.25,
-          letterSpacing: "-0.02em",
-          color: "#FFFFFF",
-        }}
-      >
-        {step.title}
-      </h3>
-      <p
-        style={{
-          marginTop: "8px",
-          fontFamily: "var(--font-body)",
-          fontSize: "clamp(0.95rem, 1.15vw, 1.125rem)",
-          lineHeight: 1.55,
-          color: "var(--text-secondary)",
-        }}
-      >
-        {step.desc}
-      </p>
+      <div className="process-card-meta">
+        <span className="process-card-num">{step.num}</span>
+        <span className="process-card-chip">{step.chip}</span>
+      </div>
+
+      <h3 className="process-card-title">{step.title}</h3>
+      <p className="process-card-desc">{step.desc}</p>
     </div>
   );
 });
