@@ -11,6 +11,21 @@ function formatSeconds(sec) {
   return `${mins}:${secs}`;
 }
 
+function formatDurationLabel(sec) {
+  const safe = Math.max(1, Math.ceil(sec));
+  if (safe >= 3600) {
+    const hours = Math.floor(safe / 3600);
+    const mins = Math.floor((safe % 3600) / 60);
+    return `${hours} jam${mins ? ` ${mins} menit` : ""}`;
+  }
+  if (safe >= 60) {
+    const mins = Math.floor(safe / 60);
+    const secs = safe % 60;
+    return `${mins} menit${secs ? ` ${secs} detik` : ""}`;
+  }
+  return `${safe} detik`;
+}
+
 const SimulasiErrorBox = React.memo(function SimulasiErrorBox({
   variant = "panel", // "fullscreen" | "panel"
   isRateLimit = false,
@@ -38,7 +53,9 @@ const SimulasiErrorBox = React.memo(function SimulasiErrorBox({
 
   const resolvedTitle = isRateLimit ? "Terlalu banyak permintaan" : title;
   const resolvedMessage = isRateLimit
-    ? "Aktivitas dari jaringan atau perangkat Anda melebihi batas sementara (30 permintaan per menit). Silakan tunggu beberapa menit lalu coba lagi."
+    ? remaining > 0
+      ? `Aktivitas dari jaringan atau perangkat Anda melebihi batas sementara. Silakan tunggu ${formatDurationLabel(remaining)} lalu coba lagi.`
+      : "Batas sementara sudah selesai. Silakan coba lagi sekarang."
     : message;
   const resolvedCode = isRateLimit
     ? "ERR_TOO_MANY_REQUESTS"
@@ -63,7 +80,7 @@ const SimulasiErrorBox = React.memo(function SimulasiErrorBox({
 
         {isRateLimit && remaining > 0 && (
           <p className="sim-error-countdown">
-            Tersedia kembali dalam {formatSeconds(remaining)}
+            Silakan tunggu {formatDurationLabel(remaining)} lalu coba lagi
           </p>
         )}
 
@@ -77,7 +94,7 @@ const SimulasiErrorBox = React.memo(function SimulasiErrorBox({
           disabled={isRateLimit && remaining > 0}
           onClick={onRetry}
         >
-          {isRateLimit && remaining > 0 ? `TUNGGU (${remaining}D)` : buttonLabel}
+          {isRateLimit && remaining > 0 ? `TUNGGU (${formatSeconds(remaining)})` : buttonLabel}
         </button>
 
         {secondaryLabel && onSecondary && (

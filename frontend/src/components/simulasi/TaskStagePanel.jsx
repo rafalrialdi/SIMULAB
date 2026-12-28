@@ -65,6 +65,18 @@ const TaskStagePanel = React.memo(function TaskStagePanel({
         } catch {
           extractedText = "";
         }
+      } else if (ext === "pdf" || ext === "docx") {
+        try {
+          const form = new FormData();
+          form.append("file", selected);
+          const res = await fetch("/api/tasks/extract", { method: "POST", body: form });
+          if (res.ok) {
+            const data = await res.json();
+            extractedText = String(data?.text || "").trim().slice(0, 4000);
+          }
+        } catch {
+          extractedText = "";
+        }
       }
 
       onChangeDraft({
@@ -284,7 +296,6 @@ const TaskStagePanel = React.memo(function TaskStagePanel({
             disabled={isLoading}
           >
             <span>NEXT</span>
-            <span aria-hidden="true">→</span>
           </button>
         </div>
       </section>

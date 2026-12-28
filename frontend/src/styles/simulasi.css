@@ -2081,3 +2081,204 @@
     border-right-color: transparent;
   }
 }
+
+/* ---------- Tahap 4: Voice Room (Frame 12923) ---------- */
+.sim-voice-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sim-voice-mode-btn {
+  padding: 5px 12px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 12px;
+  font-weight: 500;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.sim-voice-mode-btn:hover {
+  background: rgba(66, 165, 245, 0.14);
+  border-color: rgba(66, 165, 245, 0.45);
+  color: #ffffff;
+}
+
+.sim-voice-timer-pill {
+  gap: 7px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sim-voice-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #81c784;
+  box-shadow: 0 0 8px rgba(129, 199, 132, 0.8);
+}
+
+.sim-voice-mic-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(255, 213, 79, 0.09);
+  border: 1px solid rgba(255, 213, 79, 0.35);
+  color: #ffe082;
+  font-size: 13px;
+}
+
+.sim-voice-stage {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: 20px;
+  min-height: 464px;
+  border-radius: 12px;
+  background: #121212;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.sim-voice-tile {
+  position: relative;
+  min-height: 424px;
+  border-radius: 12px;
+  background: #232323;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 72px 24px 32px;
+  transition:
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.sim-voice-tile--active {
+  border: 2px solid #81c784;
+  box-shadow:
+    0 0 0 1px rgba(129, 199, 132, 0.25),
+    0 0 28px rgba(129, 199, 132, 0.16);
+}
+
+.sim-voice-avatar {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #2a2a2a;
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  flex-shrink: 0;
+}
+
+.sim-voice-avatar--user {
+  border-color: transparent;
+}
+
+.sim-voice-silhouette {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.sim-voice-mid {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sim-voice-status {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.56);
+  text-align: center;
+}
+
+.sim-voice-waveform {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 32px;
+}
+
+.sim-voice-waveform span {
+  width: 4px;
+  height: 10px;
+  border-radius: 9999px;
+  background: #81c784;
+  animation: sim-voice-wave 0.9s ease-in-out infinite;
+}
+
+.sim-voice-waveform span:nth-child(2) {
+  animation-delay: 0.12s;
+}
+
+.sim-voice-waveform span:nth-child(3) {
+  animation-delay: 0.24s;
+}
+
+.sim-voice-waveform span:nth-child(4) {
+  animation-delay: 0.36s;
+}
+
+.sim-voice-waveform span:nth-child(5) {
+  animation-delay: 0.48s;
+}
+
+@keyframes sim-voice-wave {
+  0%,
+  100% {
+    height: 8px;
+    opacity: 0.65;
+  }
+  50% {
+    height: 28px;
+    opacity: 1;
+  }
+}
+
+.sim-voice-name-pill {
+  padding: 5px 18px;
+  border-radius: 9999px;
+  background: #141414;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sim-voice-hint {
+  text-align: center;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+@media (max-width: 760px) {
+  .sim-voice-stage {
+    grid-template-columns: 1fr;
+    min-height: auto;
+    padding: 14px;
+  }
+
+  .sim-voice-tile {
+    min-height: 280px;
+    padding: 40px 16px 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sim-voice-waveform span {
+    animation: none;
+    height: 18px;
+  }
+}

@@ -5,7 +5,7 @@ import Reveal from "./Reveal.jsx";
 import stage1Img from "../../assets/process-stages/stage-1-pilih-role.png";
 import stage2Img from "../../assets/process-stages/stage-2-tugas.png";
 import stage3Img from "../../assets/process-stages/stage-3-cv.png";
-import stage4Img from "../../assets/process-stages/stage-4-interview.png";
+import stage4Img from "../../assets/process-stages/stage-4-interview.jpg";
 import stage5Img from "../../assets/process-stages/stage-5-hasil.png";
 
 const STAGE_IMAGES = {

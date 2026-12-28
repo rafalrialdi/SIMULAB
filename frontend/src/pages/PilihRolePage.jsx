@@ -271,17 +271,26 @@ export default function PilihRolePage() {
                   exit={{ opacity: 0, y: -10, scale: 0.97, filter: "blur(4px)", transition: { duration: 0.2 } }}
                   transition={{ duration: 0.45, ease: EXPO_EASE }}
                 >
-                  <p className="pilih-empty-title">Role tidak ditemukan</p>
-                  <p className="pilih-empty-sub">
-                    Tidak ada role yang cocok dengan &ldquo;{query.trim()}&rdquo;. Coba kata kunci lain.
-                  </p>
-                  <button
-                    type="button"
-                    className="pilih-empty-btn"
-                    onClick={handleClearSearch}
+                  <svg
+                    width="84"
+                    height="84"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="rgba(148, 163, 184, 0.45)"
+                    strokeWidth="1.25"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                    style={{ margin: "0 auto 14px", display: "block" }}
                   >
-                    Tampilkan Semua Role
-                  </button>
+                    <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+                    <path d="m3.3 7 8.7 5 8.7-5" />
+                    <path d="M12 22V12" />
+                  </svg>
+                  <p className="pilih-empty-title">Role tidak ditemukan</p>
+                  <p className="pilih-empty-sub" style={{ marginBottom: 0 }}>
+                    0 hasil untuk &ldquo;{query.trim()}&rdquo;
+                  </p>
                 </motion.div>
               )}
             </AnimatePresence>

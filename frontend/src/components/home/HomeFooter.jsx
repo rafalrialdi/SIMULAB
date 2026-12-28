@@ -1,32 +1,12 @@
 import React, { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { FaInstagram } from "react-icons/fa";
+import { FaGithub, FaInstagram } from "react-icons/fa";
 import { ROLES, FOOTER_ROLE_SLUGS } from "../../data/roles.js";
 import { useInViewOnce } from "../../hooks/useHomepageMotion.js";
 import Reveal from "./Reveal.jsx";
 import CtaButton from "./CtaButton.jsx";
 
 const WORDMARK_LETTERS = [..."SIMULAB"];
-
-const MailIcon = React.memo(function MailIcon() {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.9"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      style={{ flexShrink: 0 }}
-    >
-      <rect x="3" y="5" width="18" height="14" rx="2" />
-      <path d="M3 7L12 13L21 7" />
-    </svg>
-  );
-});
 
 const HomeFooter = React.memo(function HomeFooter({ isMobile, reducedMotion, onAnchorClick }) {
   const [wordmarkRef, wordmarkVisible] = useInViewOnce(0.25, reducedMotion);
@@ -39,12 +19,10 @@ const HomeFooter = React.memo(function HomeFooter({ isMobile, reducedMotion, onA
   const contactItems = useMemo(
     () => [
       {
-        label: "rafalrialdi71@gmail.com",
-        href: isMobile
-          ? "mailto:rafalrialdi71@gmail.com"
-          : "https://mail.google.com/mail/?view=cm&fs=1&to=rafalrialdi71@gmail.com",
-        icon: <MailIcon />,
-        external: !isMobile,
+        label: "Rafal Rialdi",
+        href: "https://github.com/rafalrialdi",
+        icon: <FaGithub size={16} aria-hidden="true" />,
+        external: true,
       },
       {
         label: "@_refamldna",
@@ -59,13 +37,13 @@ const HomeFooter = React.memo(function HomeFooter({ isMobile, reducedMotion, onA
         external: true,
       },
       {
-        label: "@rezkifp_",
-        href: "https://www.instagram.com/rezkifp_/",
-        icon: <FaInstagram size={16} aria-hidden="true" />,
+        label: "Rezki Fajar Pratama",
+        href: "https://github.com/rezkifp",
+        icon: <FaGithub size={16} aria-hidden="true" />,
         external: true,
       },
     ],
-    [isMobile]
+    []
   );
 
   return (

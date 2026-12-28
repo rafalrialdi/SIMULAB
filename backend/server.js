@@ -14,7 +14,13 @@ if (!N8N_A_URL || !N8N_B_URL) {
   process.exit(1);
 }
 
+if (NODE_ENV === "production" && !process.env.N8N_SECRET) {
+  console.error("Error: N8N_SECRET wajib diisi saat NODE_ENV=production");
+  process.exit(1);
+}
+
 const app = express();
+app.set("trust proxy", 1);
 
 app.use(helmet());
 app.use(
@@ -32,6 +38,36 @@ const RATE_LIMIT_MESSAGE =
 
 const apiLimiter = rateLimit({
   windowMs: 60_000,
+  limit: 60,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  handler: (_req, res) => {
+    res.status(429).type("text/plain; charset=utf-8").send(RATE_LIMIT_MESSAGE);
+  },
+});
+
+const heavyAiHourlyLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  handler: (_req, res) => {
+    res.status(429).type("text/plain; charset=utf-8").send(RATE_LIMIT_MESSAGE);
+  },
+});
+
+const voiceHourlyLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 120,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  handler: (_req, res) => {
+    res.status(429).type("text/plain; charset=utf-8").send(RATE_LIMIT_MESSAGE);
+  },
+});
+
+const extractHourlyLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
   limit: 30,
   standardHeaders: "draft-7",
   legacyHeaders: false,
@@ -44,6 +80,9 @@ app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
 });
 
+app.use("/api/tasks/extract", extractHourlyLimiter);
+app.use(["/api/tasks", "/api/interview/start", "/api/score"], heavyAiHourlyLimiter);
+app.use(["/api/interview/chat", "/api/interview/stt", "/api/interview/tts"], voiceHourlyLimiter);
 app.use("/api", apiLimiter, simulabRoutes);
 
 app.use((_req, res) => {
@@ -55,7 +94,7 @@ app.use((err, _req, res, _next) => {
     if (err.code === "LIMIT_FILE_SIZE") {
       return res
         .status(413)
-        .json({ error: "Ukuran file CV melebihi batas maksimal 5 MB." });
+        .json({ error: "Ukuran file melebihi batas maksimal." });
     }
     return res.status(400).json({ error: "Upload file tidak valid." });
   }

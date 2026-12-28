@@ -1,5 +1,6 @@
 import mammoth from "mammoth";
 import { createRequire } from "node:module";
+import { signPayload, verifyPayload } from "../lib/signing.js";
 
 const require = createRequire(import.meta.url);
 const pdfParse = require("pdf-parse/lib/pdf-parse.js");
@@ -69,6 +70,11 @@ async function forwardToN8n(res, url, payload) {
     if (data && data.error) {
       return res.status(502).json(data);
     }
+    if (data?.isCv === false) {
+      return res.status(400).json({
+        error: "Dokumen yang diunggah bukan CV atau resume. Silakan unggah file CV yang valid.",
+      });
+    }
     return res.json(data);
   } catch (err) {
     console.error("[n8n error]", err.message);
@@ -76,9 +82,39 @@ async function forwardToN8n(res, url, payload) {
   }
 }
 
+function validateMagicBytes(buffer, ext, mime) {
+  if (!Buffer.isBuffer(buffer) || !buffer.length) return false;
+  if (ext === "pdf" || mime === "application/pdf") {
+    return buffer.length >= 5 && buffer.subarray(0, 5).toString("ascii") === "%PDF-";
+  }
+  if (
+    ext === "docx" ||
+    mime === "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+  ) {
+    return (
+      buffer.length >= 4 &&
+      buffer[0] === 0x50 &&
+      buffer[1] === 0x4b &&
+      buffer[2] === 0x03 &&
+      buffer[3] === 0x04
+    );
+  }
+  if (ext === "txt" || mime === "text/plain") {
+    const sample = buffer.subarray(0, Math.min(512, buffer.length));
+    return !sample.includes(0x00);
+  }
+  return false;
+}
+
 async function extractTextFromFile(file) {
   const ext = (file.originalname?.split(".").pop() || "").toLowerCase();
   const mime = (file.mimetype || "").toLowerCase();
+
+  if (!validateMagicBytes(file.buffer, ext, mime)) {
+    const error = new Error("Isi file tidak sesuai format yang diizinkan.");
+    error.statusCode = 400;
+    throw error;
+  }
 
   let rawText = "";
   if (ext === "pdf" || mime === "application/pdf") {
@@ -153,12 +189,39 @@ export async function startInterview(req, res) {
     cvText = b.cvText;
   }
 
-  return forwardToN8n(res, process.env.N8N_B_URL, {
-    mode: "start",
-    role: b.role,
-    cvText,
-    localTime: b.localTime,
-  });
+  try {
+    const data = await callN8n(process.env.N8N_B_URL, {
+      mode: "start",
+      role: b.role,
+      cvText,
+      localTime: b.localTime,
+    });
+    if (data && data.error) {
+      return res.status(502).json(data);
+    }
+    if (data?.isCv === false) {
+      return res.status(400).json({
+        error: "Dokumen yang diunggah bukan CV atau resume. Silakan unggah file CV yang valid.",
+      });
+    }
+
+    const cleanedCv = cleanCv(data?.cvAnalysis);
+    const cvSignature = signPayload("cv", { role: b.role, cvAnalysis: cleanedCv });
+    const ttsToken =
+      typeof data?.reply === "string" && data.reply.trim()
+        ? signPayload("tts", { text: data.reply.trim() })
+        : "";
+
+    return res.json({
+      ...data,
+      cvAnalysis: cleanedCv,
+      cvSignature,
+      ttsToken,
+    });
+  } catch (err) {
+    console.error("[n8n error]", err.message);
+    return res.status(502).json({ error: "Layanan AI gagal, coba lagi." });
+  }
 }
 
 // 3. POST /api/interview/chat -> Workflow B (mode: chat)
@@ -174,13 +237,41 @@ export async function chatInterview(req, res) {
     return res.status(400).json({ error: "Input tidak valid" });
   }
 
-  return forwardToN8n(res, process.env.N8N_B_URL, {
-    mode: "chat",
-    role: b.role,
-    cvAnalysis: cleanCv(b.cvAnalysis),
-    history: cleanMsgs(b.history, MAX_TURNS * 2),
-    message: b.message,
-  });
+  const cleanedCv = cleanCv(b.cvAnalysis);
+  const hasCv = cleanedCv.cvScore > 0 || cleanedCv.summary.length > 0;
+  const cvValid =
+    !hasCv || verifyPayload("cv", { role: b.role, cvAnalysis: cleanedCv }, b.cvSignature);
+  const safeCv = cvValid
+    ? cleanedCv
+    : { name: "", summary: "", cvScore: 0, strengths: [], gaps: [] };
+
+  try {
+    const data = await callN8n(process.env.N8N_B_URL, {
+      mode: "chat",
+      role: b.role,
+      cvAnalysis: safeCv,
+      history: cleanMsgs(b.history, MAX_TURNS * 2),
+      message: b.message,
+    });
+    if (data && data.error) {
+      return res.status(502).json(data);
+    }
+    if (data?.isCv === false) {
+      return res.status(400).json({
+        error: "Dokumen yang diunggah bukan CV atau resume. Silakan unggah file CV yang valid.",
+      });
+    }
+
+    const ttsToken =
+      typeof data?.reply === "string" && data.reply.trim()
+        ? signPayload("tts", { text: data.reply.trim() })
+        : "";
+
+    return res.json({ ...data, ttsToken });
+  } catch (err) {
+    console.error("[n8n error]", err.message);
+    return res.status(502).json({ error: "Layanan AI gagal, coba lagi." });
+  }
 }
 
 // 4. POST /api/score -> Workflow A (finalScore)
@@ -193,10 +284,19 @@ export async function scoreSimulation(req, res) {
     return res.status(400).json({ error: "Input tidak valid" });
   }
 
+  const cleanedCv = cleanCv(b.cvAnalysis);
+  const hasCv = cleanedCv.cvScore > 0 || cleanedCv.summary.length > 0;
+  const cvValid =
+    !hasCv || verifyPayload("cv", { role: b.role, cvAnalysis: cleanedCv }, b.cvSignature);
+
+  const safeCv = cvValid
+    ? cleanedCv
+    : { name: "", summary: "", cvScore: 0, strengths: [], gaps: [] };
+
   const payload = {
     action: "finalScore",
     role: b.role,
-    cvAnalysis: cleanCv(b.cvAnalysis),
+    cvAnalysis: safeCv,
     tasks: b.tasks.map((t = {}) => {
       const answer = cut(t?.answer, 5000);
       const isAnswered = t?.status === "answered" && answer.trim().length > 0;
@@ -213,4 +313,28 @@ export async function scoreSimulation(req, res) {
   };
 
   return forwardToN8n(res, process.env.N8N_A_URL, payload);
+}
+
+// 5. POST /api/tasks/extract -> Ekstrak teks lampiran PDF/DOCX/TXT untuk tugas Tahap 1-3
+export async function extractTaskAttachment(req, res) {
+  const uploadedFile =
+    req.file ||
+    req.files?.file?.[0] ||
+    req.files?.cv?.[0] ||
+    null;
+
+  if (!uploadedFile) {
+    return res.status(400).json({ error: "File lampiran tidak ditemukan." });
+  }
+
+  try {
+    const extracted = await extractTextFromFile(uploadedFile);
+    return res.json({ text: extracted.slice(0, 4000) });
+  } catch (err) {
+    if (err.statusCode === 400) {
+      return res.status(400).json({ error: err.message });
+    }
+    console.error("[task extract error]", err.message);
+    return res.status(400).json({ error: "File gagal dibaca." });
+  }
 }

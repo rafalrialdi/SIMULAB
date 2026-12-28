@@ -63,6 +63,7 @@ function Simulation({ role }) {
   const [phase4, setPhase4] = useState("cvInput"); // "cvInput" | "loading" | "chat" | "error"
   const [cvFile, setCvFile] = useState(null);
   const [cvAnalysis, setCvAnalysis] = useState(null);
+  const [cvSignature, setCvSignature] = useState("");
   const [transcript, setTranscript] = useState([]);
   const [interviewEnded, setInterviewEnded] = useState(false);
   const [phase4Error, setPhase4Error] = useState(null);
@@ -179,8 +180,11 @@ function Simulation({ role }) {
       }
 
       setCvAnalysis(data.cvAnalysis ?? null);
+      setCvSignature(data.cvSignature || "");
       setInterviewEnded(Boolean(data.interviewEnded));
-      setTranscript([{ from: "hrd", text: data.reply }]);
+      setTranscript([
+        { from: "hrd", text: data.reply, ttsToken: data.ttsToken || "" },
+      ]);
       setPhase4("chat");
     } catch (err) {
       setPhase4Error(
@@ -189,16 +193,16 @@ function Simulation({ role }) {
           "Sesi analisis CV mengalami kendala. Jawaban tugas Anda di tahap 1–3 tetap aman."
         )
       );
-      setPhase4("error");
+      setPhase4(err?.status === 400 ? "cvInput" : "error");
     }
   }, [cvFile, interviewStartMutation, role.name]);
 
   // 3. Stage 4: Send chat turn (history BEFORE message, max 20 messages, single-flight guard)
   const handleSendMessage = useCallback(
     async (text) => {
-      if (mengirimRef.current || interviewEnded) return;
+      if (mengirimRef.current || interviewEnded) return null;
       const trimmed = text.trim();
-      if (!trimmed) return;
+      if (!trimmed) return null;
 
       mengirimRef.current = true;
       setIsSendingChat(true);
@@ -210,6 +214,7 @@ function Simulation({ role }) {
         const data = await interviewChatMutation.mutateAsync({
           role: role.name,
           cvAnalysis: cvAnalysis ?? {},
+          cvSignature,
           history: historyBeforeMessage,
           message: trimmed,
         });
@@ -218,10 +223,16 @@ function Simulation({ role }) {
           throw new Error("Balasan HRD AI tidak valid.");
         }
 
-        setTranscript((prev) => [...prev, { from: "hrd", text: data.reply }]);
-        if (data.interviewEnded) {
+        const ended = Boolean(data.interviewEnded);
+        const ttsToken = data.ttsToken || "";
+        setTranscript((prev) => [
+          ...prev,
+          { from: "hrd", text: data.reply, ttsToken },
+        ]);
+        if (ended) {
           setInterviewEnded(true);
         }
+        return { reply: data.reply, interviewEnded: ended, ttsToken };
       } catch (err) {
         setPhase4Error(
           extractErrorInfo(
@@ -230,18 +241,20 @@ function Simulation({ role }) {
           )
         );
         setPhase4("error");
+        return null;
       } finally {
         mengirimRef.current = false;
         setIsSendingChat(false);
       }
     },
-    [cvAnalysis, interviewChatMutation, interviewEnded, role.name, transcript]
+    [cvAnalysis, cvSignature, interviewChatMutation, interviewEnded, role.name, transcript]
   );
 
   // Reset ONLY Stage 4 state (Stage 1-3 answers stay completely intact)
   const handleResetPhase4 = useCallback(() => {
     setCvFile(null);
     setCvAnalysis(null);
+    setCvSignature("");
     setTranscript([]);
     setInterviewEnded(false);
     setPhase4Error(null);
@@ -277,6 +290,7 @@ function Simulation({ role }) {
           strengths: [],
           gaps: [],
         },
+        cvSignature,
         tasks: formattedTasks,
         interview: {
           status: interviewAnswered ? "answered" : "skipped",
@@ -284,7 +298,7 @@ function Simulation({ role }) {
         },
       };
     },
-    [answers, cvAnalysis, role.name, tasksState.tasks, transcript]
+    [answers, cvAnalysis, cvSignature, role.name, tasksState.tasks, transcript]
   );
 
   const submitScore = useCallback(
@@ -417,6 +431,7 @@ function Simulation({ role }) {
                     onStartInterview={handleStartInterview}
                     onSendMessage={handleSendMessage}
                     onResetPhase4={handleResetPhase4}
+                    onPrevToStep3={handlePrevTask}
                     onSkipToStep5={handleSkipStage4}
                     onContinueToStep5={handleContinueStage5}
                   />

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import hrdAvatar from "../../assets/hrd-avatar.jpg";
 import MentariCubeLoader from "./MentariCubeLoader.jsx";
 import SimulasiErrorBox from "./SimulasiErrorBox.jsx";
+import VoiceInterviewRoom from "./VoiceInterviewRoom.jsx";
 
 const EXPO_EASE = [0.16, 1, 0.3, 1];
 const MAX_CV_BYTES = 5 * 1024 * 1024; // 5 MB
@@ -32,6 +33,7 @@ const InterviewStagePanel = React.memo(function InterviewStagePanel({
   onStartInterview,
   onSendMessage,
   onResetPhase4,
+  onPrevToStep3,
   onSkipToStep5,
   onContinueToStep5,
 }) {
@@ -40,6 +42,7 @@ const InterviewStagePanel = React.memo(function InterviewStagePanel({
   const [dragOver, setDragOver] = useState(false);
   const [fileError, setFileError] = useState("");
   const [draftMessage, setDraftMessage] = useState("");
+  const [interviewMode, setInterviewMode] = useState("voice"); // "voice" | "text"
 
   // Scroll ONLY the internal chat box — never touch outer window scroll (prevents scroll-to-top with Lenis)
   useEffect(() => {
@@ -204,7 +207,9 @@ const InterviewStagePanel = React.memo(function InterviewStagePanel({
               </div>
             )}
 
-            {fileError && <p className="sim-attach-error">{fileError}</p>}
+            {(fileError || errorInfo?.message) && (
+              <p className="sim-attach-error">{fileError || errorInfo?.message}</p>
+            )}
           </div>
 
           <p className="sim-cv-privacy">
@@ -213,13 +218,24 @@ const InterviewStagePanel = React.memo(function InterviewStagePanel({
           </p>
 
           <div className="sim-nav-bar">
-            <button
-              type="button"
-              className="sim-btn-secondary"
-              onClick={onSkipToStep5}
-            >
-              Lewati Tahap 4
-            </button>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+              <button
+                type="button"
+                className="sim-btn-secondary"
+                onClick={onPrevToStep3}
+              >
+                <span aria-hidden="true">←</span>
+                <span>Tahap 3</span>
+              </button>
+
+              <button
+                type="button"
+                className="sim-btn-secondary"
+                onClick={onSkipToStep5}
+              >
+                Lewati Tahap 4
+              </button>
+            </div>
 
             <button
               type="button"
@@ -246,7 +262,19 @@ const InterviewStagePanel = React.memo(function InterviewStagePanel({
         </motion.div>
       )}
 
-      {phase === "chat" && (
+      {phase === "chat" && interviewMode === "voice" && (
+        <VoiceInterviewRoom
+          roleName={roleName}
+          transcript={transcript}
+          interviewEnded={interviewEnded}
+          onSendMessage={onSendMessage}
+          onSkipToStep5={onSkipToStep5}
+          onContinueToStep5={onContinueToStep5}
+          onSwitchToText={() => setInterviewMode("text")}
+        />
+      )}
+
+      {phase === "chat" && interviewMode === "text" && (
         <motion.section
           key="phase-chat"
           className="sim-panel sim-chat-panel"
@@ -268,7 +296,16 @@ const InterviewStagePanel = React.memo(function InterviewStagePanel({
               </div>
             </div>
 
-            <span className="sim-online-pill">Online</span>
+            <div className="sim-voice-header-actions">
+              <button
+                type="button"
+                className="sim-voice-mode-btn"
+                onClick={() => setInterviewMode("voice")}
+              >
+                Mode Suara
+              </button>
+              <span className="sim-online-pill">Online</span>
+            </div>
           </div>
 
           {/* Messages List */}
