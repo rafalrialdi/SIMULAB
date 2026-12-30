@@ -6,7 +6,7 @@ const EXPO_EASE = [0.16, 1, 0.3, 1];
 const VAD_SPEECH_RMS = 0.012;
 const VAD_SILENCE_RMS = 0.008;
 const VAD_SPEECH_HOLD_MS = 120;
-const VAD_SILENCE_HOLD_MS = 2200;
+const VAD_SILENCE_HOLD_MS = 1200;
 const MAX_RECORD_MS = 45_000;
 
 function formatTimer(totalSec) {
@@ -175,22 +175,25 @@ const VoiceInterviewRoom = React.memo(function VoiceInterviewRoom({
 
   // Primary Edge-TTS via backend /api/interview/tts with browser fallback
   const speakHrdReply = useCallback(
-    async (text, ttsToken, onDone) => {
+    async (text, ttsToken, onDone, prefetchedUrl = "", onStart = null) => {
       stopRecordingImmediate();
       stopAudioPlayback();
 
       try {
-        const res = await fetch("/api/interview/tts", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text, ttsToken }),
-        });
+        let url = prefetchedUrl;
+        if (!url) {
+          const res = await fetch("/api/interview/tts", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text, ttsToken }),
+          });
 
-        if (!res.ok) throw new Error(`TTS status ${res.status}`);
-        const blob = await res.blob();
-        if (!isMountedRef.current) return;
+          if (!res.ok) throw new Error(`TTS status ${res.status}`);
+          const blob = await res.blob();
+          if (!isMountedRef.current) return;
 
-        const url = URL.createObjectURL(blob);
+          url = URL.createObjectURL(blob);
+        }
         audioUrlRef.current = url;
         const audio = new Audio(url);
         audioElRef.current = audio;
@@ -215,6 +218,7 @@ const VoiceInterviewRoom = React.memo(function VoiceInterviewRoom({
 
         try {
           await audio.play();
+          if (isMountedRef.current) onStart?.();
         } catch (playErr) {
           if (playErr?.name === "NotAllowedError" && isMountedRef.current) {
             pendingAudioDoneRef.current = finish;
@@ -225,6 +229,7 @@ const VoiceInterviewRoom = React.memo(function VoiceInterviewRoom({
         }
       } catch {
         if (!isMountedRef.current) return;
+        onStart?.();
         speakWithBrowserTts(text, onDone);
       }
     },
@@ -251,19 +256,33 @@ const VoiceInterviewRoom = React.memo(function VoiceInterviewRoom({
         if (!isMountedRef.current || !result) return;
 
         if (result.interviewEnded) {
-          setGiliran("selesai");
-          speakHrdReply(result.reply, result.ttsToken, () => {
-            if (isMountedRef.current) setGiliran("selesai");
-          });
+          speakHrdReply(
+            result.reply,
+            result.ttsToken,
+            () => {
+              if (isMountedRef.current) setGiliran("selesai");
+            },
+            "",
+            () => {
+              if (isMountedRef.current) setGiliran("hrdaBicara");
+            }
+          );
           return;
         }
 
-        setGiliran("hrdaBicara");
-        speakHrdReply(result.reply, result.ttsToken, () => {
-          if (isMountedRef.current) {
-            setGiliran("menunggu");
+        speakHrdReply(
+          result.reply,
+          result.ttsToken,
+          () => {
+            if (isMountedRef.current) {
+              setGiliran("menunggu");
+            }
+          },
+          "",
+          () => {
+            if (isMountedRef.current) setGiliran("hrdaBicara");
           }
-        });
+        );
       } finally {
         mengirimRef.current = false;
       }
@@ -391,11 +410,16 @@ const VoiceInterviewRoom = React.memo(function VoiceInterviewRoom({
     if (!lastHrd?.text) return;
     spokenInitialRef.current = true;
 
-    speakHrdReply(lastHrd.text, lastHrd.ttsToken || "", () => {
-      if (isMountedRef.current) {
-        setGiliran("menunggu");
-      }
-    });
+    speakHrdReply(
+      lastHrd.text,
+      lastHrd.ttsToken || "",
+      () => {
+        if (isMountedRef.current) {
+          setGiliran("menunggu");
+        }
+      },
+      lastHrd.prefetchedAudioUrl || ""
+    );
   }, [interviewEnded, speakHrdReply, transcript]);
 
   // Initialize microphone & Auto-VAD loop (active only for MediaRecorder mode)
@@ -666,7 +690,6 @@ const VoiceInterviewRoom = React.memo(function VoiceInterviewRoom({
             Mode Teks
           </button>
           <span className="sim-online-pill sim-voice-timer-pill">
-            <span className="sim-voice-dot" aria-hidden="true" />
             <span>Terhubung · {formatTimer(elapsedSec)}</span>
           </span>
         </div>

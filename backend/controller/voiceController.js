@@ -29,44 +29,43 @@ function validateAudioMagicBytes(buf) {
   return false;
 }
 
+const EDGE_TTS_TIMEOUT_MS = 6000;
+
 async function synthesizeEdgeTts(text) {
   const voice = (process.env.TTS_VOICE || "id-ID-GadisNeural").trim();
-  let lastErr = null;
-
-  for (let attempt = 1; attempt <= 2; attempt += 1) {
-    const tts = new MsEdgeTTS();
-    try {
+  const tts = new MsEdgeTTS();
+  let timer;
+  try {
+    const work = (async () => {
       await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
-      const { audioStream } = tts.toStream(text);
+      const { audioStream } = tts.toStream(text, { rate: "+10%" });
       const chunks = [];
       for await (const chunk of audioStream) {
         chunks.push(chunk);
       }
-      const audioBuffer = Buffer.concat(chunks);
-      if (!audioBuffer.length) {
-        throw new Error("Audio TTS kosong.");
-      }
-      return audioBuffer;
-    } catch (err) {
-      lastErr = err;
-      if (attempt < 2) {
-        console.warn(`[tts edge retry ${attempt}/2]`, err.message);
-      }
-    } finally {
-      try {
-        tts.close();
-      } catch {
-        // ignore close errors
-      }
+      const buf = Buffer.concat(chunks);
+      if (!buf.length) throw new Error("Audio Edge TTS kosong");
+      return buf;
+    })();
+
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error("Edge TTS timeout 4s")), EDGE_TTS_TIMEOUT_MS);
+    });
+
+    return await Promise.race([work, timeout]);
+  } finally {
+    clearTimeout(timer);
+    try {
+      tts.close();
+    } catch {
+      // ignore close errors
     }
   }
-
-  throw lastErr || new Error("Edge TTS gagal.");
 }
 
 /**
  * POST /api/interview/tts
- * Pure Microsoft Edge TTS (id-ID-GadisNeural).
+ * Pure Microsoft Edge TTS (id-ID-GadisNeural, rate +10%, 4s timeout).
  */
 export async function textToSpeech(req, res) {
   const raw = req.body?.text;
@@ -81,6 +80,7 @@ export async function textToSpeech(req, res) {
 
   try {
     const audioBuffer = await synthesizeEdgeTts(text);
+
     res.set({
       "Content-Type": "audio/mpeg",
       "Content-Length": String(audioBuffer.length),

@@ -179,11 +179,33 @@ function Simulation({ role }) {
         throw new Error("Respon pembuka HRD AI tidak valid.");
       }
 
+      let prefetchedAudioUrl = "";
+      if (data.ttsToken) {
+        try {
+          const ttsRes = await fetch("/api/interview/tts", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: data.reply, ttsToken: data.ttsToken }),
+          });
+          if (ttsRes.ok) {
+            const blob = await ttsRes.blob();
+            prefetchedAudioUrl = URL.createObjectURL(blob);
+          }
+        } catch {
+          // Fallback: VoiceInterviewRoom will fetch TTS normally
+        }
+      }
+
       setCvAnalysis(data.cvAnalysis ?? null);
       setCvSignature(data.cvSignature || "");
       setInterviewEnded(Boolean(data.interviewEnded));
       setTranscript([
-        { from: "hrd", text: data.reply, ttsToken: data.ttsToken || "" },
+        {
+          from: "hrd",
+          text: data.reply,
+          ttsToken: data.ttsToken || "",
+          prefetchedAudioUrl,
+        },
       ]);
       setPhase4("chat");
     } catch (err) {

@@ -83,11 +83,8 @@
   align-items: center;
   justify-content: center;
   color: #ffffff;
-  transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.pilih-theme-icon:hover {
-  background-color: rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+  user-select: none;
 }
 
 /* ---------- Search Bar (Mentari UNPAM Dark Input Style) ---------- */
