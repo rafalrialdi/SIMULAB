@@ -51,7 +51,7 @@ const HomeAmbientBg = React.memo(function HomeAmbientBg({ reducedMotion = false 
       <div className="home-ambient-grid" />
       <div className="home-ambient-dots" />
       <div className="home-ambient-grain" />
-      {!reducedMotion && <div ref={spotlightRef} className="home-ambient-spotlight" />}
+      <div ref={spotlightRef} className="home-ambient-spotlight" />
     </div>
   );
 });

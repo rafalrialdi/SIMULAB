@@ -55,7 +55,7 @@ const ExamplesSection = React.memo(function ExamplesSection({ isMobile, reducedM
         <div className="home-container">
           <h2 className="section-heading">
             <span style={{ color: "var(--text-tertiary)" }}>CONTOH </span>
-            <span style={{ color: "#FFFFFF" }}>TUGAS</span>
+            <span style={{ color: "var(--text-primary)" }}>TUGAS</span>
           </h2>
 
           <div style={{ marginTop: "24px" }}>
@@ -85,7 +85,7 @@ const ExamplesSection = React.memo(function ExamplesSection({ isMobile, reducedM
                     padding: 0,
                     border: 0,
                     borderRadius: "9999px",
-                    background: active ? "var(--primary)" : "rgba(255,255,255,0.2)",
+                    background: active ? "var(--primary)" : "rgba(var(--ink-rgb), 0.2)",
                     transition: "all 500ms var(--ease-expo-out)",
                   }}
                 />
@@ -105,7 +105,7 @@ const ExamplesSection = React.memo(function ExamplesSection({ isMobile, reducedM
         <Reveal delay={0} threshold={0.15} reducedMotion={reducedMotion}>
           <h2 className="section-heading">
             <span style={{ color: "var(--text-tertiary)" }}>CONTOH </span>
-            <span style={{ color: "#FFFFFF" }}>TUGAS</span>
+            <span style={{ color: "var(--text-primary)" }}>TUGAS</span>
           </h2>
         </Reveal>
 

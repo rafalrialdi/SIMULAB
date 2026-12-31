@@ -28,7 +28,7 @@ const AboutPanelContent = React.memo(function AboutPanelContent() {
           position: "absolute",
           inset: 0,
           background:
-            "linear-gradient(145deg, rgba(66,165,245,0.18) 0%, rgba(18,18,18,0) 75%)",
+            "linear-gradient(145deg, rgba(66,165,245,0.18) 0%, rgba(var(--canvas-rgb), 0) 75%)",
           pointerEvents: "none",
         }}
       />
@@ -76,7 +76,7 @@ const AboutPanelContent = React.memo(function AboutPanelContent() {
                   fontWeight: 600,
                   background: stage.active ? "var(--primary)" : "transparent",
                   border: stage.active ? "none" : "1.5px solid var(--border)",
-                  color: stage.active ? "#121212" : "var(--text-secondary)",
+                  color: stage.active ? "var(--on-primary)" : "var(--text-secondary)",
                 }}
               >
                 {stage.num}
@@ -88,7 +88,7 @@ const AboutPanelContent = React.memo(function AboutPanelContent() {
                   fontWeight: 700,
                   lineHeight: "24px",
                   letterSpacing: "-0.4px",
-                  color: "#FFFFFF",
+                  color: "var(--text-primary)",
                 }}
               >
                 {stage.label}
@@ -120,10 +120,10 @@ const AboutPanelContent = React.memo(function AboutPanelContent() {
           gap: "6px",
         }}
       >
-        <p style={{ fontSize: "13px", fontWeight: 600, lineHeight: "20px", color: "#90CAF9" }}>
+        <p style={{ fontSize: "13px", fontWeight: 600, lineHeight: "20px", color: "var(--primary-tint)" }}>
           Tugas 1: 20% · Tugas 2: 20% · Tugas 3: 20%
         </p>
-        <p style={{ fontSize: "13px", fontWeight: 600, lineHeight: "20px", color: "#90CAF9" }}>
+        <p style={{ fontSize: "13px", fontWeight: 600, lineHeight: "20px", color: "var(--primary-tint)" }}>
           Tahap 4: 40% (CV 15% + Interview 25%)
         </p>
         <p
@@ -203,7 +203,7 @@ const AboutSection = React.memo(function AboutSection({ isTabletOrBelow, reduced
             <svg
               className="about-quote-icon"
               viewBox="0 0 40 25"
-              fill="#42A5F5"
+              fill="var(--primary)"
               aria-hidden="true"
             >
               <path d="M0 25 V13 C0 6 4 1 11 0 L12 4 C8 5 6 8 6 11 H12 V25 Z M20 25 V13 C20 6 24 1 31 0 L32 4 C28 5 26 8 26 11 H32 V25 Z" />
@@ -214,7 +214,7 @@ const AboutSection = React.memo(function AboutSection({ isTabletOrBelow, reduced
                 <span
                   key={idx}
                   style={{
-                    color: idx < effectiveRevealCount ? "#FFFFFF" : "rgba(255,255,255,0.2)",
+                    color: idx < effectiveRevealCount ? "var(--text-primary)" : "rgba(var(--ink-rgb), 0.2)",
                     transition: "color 300ms ease",
                   }}
                 >
@@ -268,7 +268,7 @@ const AboutSection = React.memo(function AboutSection({ isTabletOrBelow, reduced
                     fontWeight: 600,
                     lineHeight: 1.1,
                     letterSpacing: "-2px",
-                    color: "#FFFFFF",
+                    color: "var(--text-primary)",
                   }}
                 >
                   78%

@@ -1,3 +1,4 @@
+import HomeAmbientBg from "../home/HomeAmbientBg.jsx";
 import React, { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import DinoRunnerScene from "./DinoRunnerScene.jsx";
@@ -111,7 +112,7 @@ const SimulasiErrorBox = React.memo(function SimulasiErrorBox({
   );
 
   if (variant === "fullscreen") {
-    return <div className="sim-error-fullscreen">{content}</div>;
+    return <div className="sim-error-fullscreen"><HomeAmbientBg reducedMotion={reducedMotion} />{content}</div>;
   }
 
   return <div className="sim-panel sim-error-panel">{content}</div>;

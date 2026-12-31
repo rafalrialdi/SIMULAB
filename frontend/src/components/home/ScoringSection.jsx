@@ -39,7 +39,7 @@ const PreviewPanel = React.memo(function PreviewPanel({ kind, taskLabel }) {
                 fontSize: "13px",
                 fontWeight: 700,
                 lineHeight: "18px",
-                color: "#FFFFFF",
+                color: "var(--text-primary)",
               }}
             >
               {taskLabel}
@@ -145,7 +145,7 @@ const PreviewPanel = React.memo(function PreviewPanel({ kind, taskLabel }) {
             >
               CV
             </p>
-            <p style={{ marginTop: "2px", fontSize: "13px", fontWeight: 700, color: "#FFFFFF" }}>
+            <p style={{ marginTop: "2px", fontSize: "13px", fontWeight: 700, color: "var(--text-primary)" }}>
               Nama Kandidat
             </p>
             <p style={{ fontSize: "11px", color: "var(--text-tertiary)" }}>Pengalaman · Skill</p>
@@ -209,7 +209,7 @@ const PreviewPanel = React.memo(function PreviewPanel({ kind, taskLabel }) {
                 fontSize: "9.5px",
                 fontWeight: 600,
                 lineHeight: "12px",
-                color: "#0B1B2B",
+                color: "var(--on-primary)",
               }}
             >
               Saya memimpin migrasi data.
@@ -248,7 +248,7 @@ const ScoringSection = React.memo(function ScoringSection({ isTabletOrBelow, red
         <div className="home-container">
           <h2 className="section-heading">
             <span style={{ color: "var(--text-tertiary)" }}>YANG </span>
-            <span style={{ color: "#FFFFFF" }}>DINILAI</span>
+            <span style={{ color: "var(--text-primary)" }}>DINILAI</span>
           </h2>
 
           <div className="scoring-list">
@@ -288,7 +288,7 @@ const ScoringSection = React.memo(function ScoringSection({ isTabletOrBelow, red
                           fontFamily: "var(--font-display)",
                           fontSize: "clamp(2.25rem, 8vw, 3.25rem)",
                           lineHeight: 1.05,
-                          color: isOpen ? "#121212" : "#FFFFFF",
+                          color: isOpen ? "var(--on-primary)" : "var(--text-primary)",
                         }}
                       >
                         {row.name}
@@ -309,8 +309,8 @@ const ScoringSection = React.memo(function ScoringSection({ isTabletOrBelow, red
                       style={{
                         padding: "6px 14px",
                         borderRadius: "9999px",
-                        background: isOpen ? "rgba(18,18,18,0.16)" : "var(--primary-soft)",
-                        color: isOpen ? "#121212" : "var(--primary)",
+                        background: isOpen ? "rgba(0,0,0,0.16)" : "var(--primary-soft)",
+                        color: isOpen ? "var(--on-primary)" : "var(--primary)",
                         fontFamily: "var(--font-num)",
                         fontSize: "14px",
                         fontWeight: 700,
@@ -323,7 +323,7 @@ const ScoringSection = React.memo(function ScoringSection({ isTabletOrBelow, red
 
                   <div className={`mobile-accordion-body ${isOpen ? "is-open" : ""}`.trim()}>
                     <div className="mobile-accordion-inner">
-                      <p style={{ fontSize: "13px", color: "rgba(18,18,18,0.8)", marginTop: "8px" }}>
+                      <p style={{ fontSize: "13px", color: "var(--on-primary)", marginTop: "8px" }}>
                         {row.note}
                       </p>
                       <div
@@ -355,7 +355,7 @@ const ScoringSection = React.memo(function ScoringSection({ isTabletOrBelow, red
         <Reveal delay={0} threshold={0.15} reducedMotion={reducedMotion}>
           <h2 className="section-heading">
             <span style={{ color: "var(--text-tertiary)" }}>YANG </span>
-            <span style={{ color: "#FFFFFF" }}>DINILAI</span>
+            <span style={{ color: "var(--text-primary)" }}>DINILAI</span>
           </h2>
         </Reveal>
 

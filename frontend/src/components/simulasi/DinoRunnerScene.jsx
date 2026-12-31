@@ -308,10 +308,10 @@ const DinoRunnerScene = React.memo(function DinoRunnerScene({ reducedMotion = fa
         <g clipPath="url(#sim-dino-clip)">
           {/* Drifting Pixel Clouds */}
           <g ref={cloud1Ref} transform="translate(185, 18)">
-            <path d={paths.cloud} fill="rgba(255, 255, 255, 0.12)" />
+            <path d={paths.cloud} fill="rgba(var(--ink-rgb), 0.12)" />
           </g>
           <g ref={cloud2Ref} transform="translate(430, 32)">
-            <path d={paths.cloud} fill="rgba(255, 255, 255, 0.08)" />
+            <path d={paths.cloud} fill="rgba(var(--ink-rgb), 0.08)" />
           </g>
 
           {/* Scrolling Pixel Horizon & Pebbles (3 seamless 280px tiles) */}
@@ -328,7 +328,7 @@ const DinoRunnerScene = React.memo(function DinoRunnerScene({ reducedMotion = fa
                       y={b.y}
                       width={b.w}
                       height={b.h}
-                      fill={b.y < GROUND_Y ? "#525B66" : "rgba(255, 255, 255, 0.2)"}
+                      fill={b.y < GROUND_Y ? "#525B66" : "rgba(var(--ink-rgb), 0.2)"}
                     />
                   ))}
                 </g>
@@ -338,31 +338,31 @@ const DinoRunnerScene = React.memo(function DinoRunnerScene({ reducedMotion = fa
 
           {/* Scrolling Pixel Cacti */}
           <g ref={cactus1Ref} transform={`translate(235, ${GROUND_Y - 38})`}>
-            <path d={paths.cactusTall} fill="#8B949E" />
+            <path d={paths.cactusTall} fill="var(--text-secondary)" />
           </g>
           <g ref={cactus2Ref} transform={`translate(495, ${GROUND_Y - 28})`}>
-            <path d={paths.cactusDouble} fill="#8B949E" />
+            <path d={paths.cactusDouble} fill="var(--text-secondary)" />
           </g>
 
           {/* Auto-Running Pixel T-Rex */}
           <g ref={dinoGroupRef} transform={`translate(${DINO_X}, ${DINO_BASE_Y})`}>
-            <path d={paths.dinoBody} fill="#D8DEE9" />
+            <path d={paths.dinoBody} fill="var(--text-primary)" />
             <path
               ref={legsRunARef}
               d={paths.legsA}
-              fill="#D8DEE9"
+              fill="var(--text-primary)"
               style={{ opacity: reducedMotion ? 0 : 1 }}
             />
             <path
               ref={legsRunBRef}
               d={paths.legsB}
-              fill="#D8DEE9"
+              fill="var(--text-primary)"
               style={{ opacity: 0 }}
             />
             <path
               ref={legsJumpRef}
               d={paths.legsJump}
-              fill="#D8DEE9"
+              fill="var(--text-primary)"
               style={{ opacity: reducedMotion ? 1 : 0 }}
             />
           </g>

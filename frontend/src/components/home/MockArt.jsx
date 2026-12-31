@@ -4,8 +4,8 @@ const MockArt = React.memo(function MockArt({
   kind,
   width,
   height,
-  accent = "#42A5F5",
-  base = "rgba(255,255,255,0.12)",
+  accent = "var(--primary)",
+  base = "rgba(var(--ink-rgb), 0.12)",
   style,
   className = "",
 }) {
@@ -198,7 +198,7 @@ const MockArt = React.memo(function MockArt({
               const r = Math.floor(idx / 4);
               const c = idx % 4;
               const bg =
-                r === 0 ? accent : r === 2 && c === 1 ? "rgba(255,255,255,0.04)" : base;
+                r === 0 ? accent : r === 2 && c === 1 ? "rgba(var(--ink-rgb), 0.04)" : base;
               return <div key={idx} style={{ borderRadius: "3px", background: bg }} />;
             })}
           </div>

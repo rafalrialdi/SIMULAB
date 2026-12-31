@@ -1,6 +1,6 @@
 import React from "react";
 
-const RoleIcon = React.memo(function RoleIcon({ art, color = "#42A5F5", size = 18 }) {
+const RoleIcon = React.memo(function RoleIcon({ art, color = "var(--primary)", size = 18 }) {
   const common = {
     width: size,
     height: size,

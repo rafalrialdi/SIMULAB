@@ -22,9 +22,9 @@ const EVAL_META = [
 ];
 
 function getScoreBarColor(score) {
-  if (score >= 80) return "#81C784";
-  if (score >= 60) return "#FFD54F";
-  return "#E57373";
+  if (score >= 80) return "var(--success)";
+  if (score >= 60) return "var(--warning)";
+  return "var(--error)";
 }
 
 // Pure SVG ring polygon generator (240 segments, starts at 12 o'clock, clockwise, exact 170x170 circle)
@@ -77,10 +77,10 @@ const ScoreDonut = React.memo(function ScoreDonut({ total }) {
               <linearGradient id="sim-donut-grad" x1="0" y1="0" x2="170" y2="170" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stopColor="#1565C0" />
                 <stop offset="50%" stopColor="#1976D2" />
-                <stop offset="100%" stopColor="#42A5F5" />
+                <stop offset="100%" stopColor="var(--primary)" />
               </linearGradient>
             </defs>
-            <path d={trackPath} fill="#3A3A3A" fillRule="evenodd" />
+            <path d={trackPath} fill="var(--chart-track)" fillRule="evenodd" />
             {activePath && (
               <path d={activePath} fill="url(#sim-donut-grad)" fillRule="evenodd" />
             )}
@@ -94,14 +94,14 @@ const ScoreDonut = React.memo(function ScoreDonut({ total }) {
         <div className="sim-donut-legend">
           <div className="sim-legend-row">
             <span className="sim-legend-left">
-              <span className="sim-legend-dot" style={{ background: "#42A5F5" }} />
+              <span className="sim-legend-dot" style={{ background: "var(--primary)" }} />
               <span>Cocok</span>
             </span>
             <span className="sim-legend-val">{clamped}%</span>
           </div>
           <div className="sim-legend-row">
             <span className="sim-legend-left">
-              <span className="sim-legend-dot" style={{ background: "#3A3A3A" }} />
+              <span className="sim-legend-dot" style={{ background: "var(--chart-track)" }} />
               <span>Belum cocok</span>
             </span>
             <span className="sim-legend-val">{remaining}%</span>

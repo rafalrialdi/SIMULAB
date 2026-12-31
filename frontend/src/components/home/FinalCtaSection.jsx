@@ -11,7 +11,7 @@ const PARALLAX_PANELS = [
     w: "clamp(220px, 26vw, 380px)",
     h: 240,
     artH: 72,
-    grad: "linear-gradient(135deg, rgba(66,165,245,0.25) 0%, rgba(18,18,18,0) 75%)",
+    grad: "linear-gradient(135deg, rgba(66,165,245,0.25) 0%, rgba(var(--canvas-rgb), 0) 75%)",
     speed: 0.1,
   },
   {
@@ -21,7 +21,7 @@ const PARALLAX_PANELS = [
     w: "clamp(240px, 27vw, 390px)",
     h: 360,
     artH: 130,
-    grad: "linear-gradient(135deg, rgba(25,118,210,0.25) 0%, rgba(18,18,18,0) 75%)",
+    grad: "linear-gradient(135deg, rgba(25,118,210,0.25) 0%, rgba(var(--canvas-rgb), 0) 75%)",
     speed: -0.08,
   },
   {
@@ -31,7 +31,7 @@ const PARALLAX_PANELS = [
     w: "clamp(240px, 27vw, 390px)",
     h: 320,
     artH: 118,
-    grad: "linear-gradient(135deg, rgba(129,199,132,0.25) 0%, rgba(18,18,18,0) 75%)",
+    grad: "linear-gradient(135deg, rgba(129,199,132,0.25) 0%, rgba(var(--canvas-rgb), 0) 75%)",
     speed: 0.16,
   },
 ];
@@ -82,7 +82,7 @@ const FinalCtaSection = React.memo(function FinalCtaSection({ isMobile, reducedM
               width: panel.w,
               height: `${panel.h}px`,
               borderRadius: "25px",
-              background: "rgba(22, 26, 33, 0.72)",
+              background: "rgba(var(--glass-rgb), 0.72)",
               backdropFilter: "blur(6px)",
               WebkitBackdropFilter: "blur(6px)",
               border: "1px solid rgba(66, 165, 245, 0.22)",
@@ -105,7 +105,7 @@ const FinalCtaSection = React.memo(function FinalCtaSection({ isMobile, reducedM
                 fontWeight: 700,
                 lineHeight: "26px",
                 letterSpacing: "-0.4px",
-                color: "#FFFFFF",
+                color: "var(--text-primary)",
               }}
             >
               {panel.name}
@@ -124,7 +124,7 @@ const FinalCtaSection = React.memo(function FinalCtaSection({ isMobile, reducedM
             style={{
               fontSize: "16px",
               lineHeight: "24px",
-              color: "#FFFFFF",
+              color: "var(--text-primary)",
               letterSpacing: "-0.02em",
             }}
           >
@@ -173,7 +173,7 @@ const FinalCtaSection = React.memo(function FinalCtaSection({ isMobile, reducedM
                   fontWeight: 700,
                   lineHeight: 1.2,
                   letterSpacing: "-0.02em",
-                  color: "#FFFFFF",
+                  color: "var(--text-primary)",
                 }}
               >
                 Mulai simulasi
@@ -193,7 +193,7 @@ const FinalCtaSection = React.memo(function FinalCtaSection({ isMobile, reducedM
             <div style={{ marginTop: "20px", display: "flex", flexDirection: "column" }}>
               {CTA_WEIGHTS.map((row) => (
                 <div key={row.label} className="final-cta-row">
-                  <span style={{ fontSize: "17px", fontWeight: 700, color: "#FFFFFF" }}>
+                  <span style={{ fontSize: "17px", fontWeight: 700, color: "var(--text-primary)" }}>
                     {row.label}
                   </span>
                   <span

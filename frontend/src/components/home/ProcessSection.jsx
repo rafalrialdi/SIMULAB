@@ -116,7 +116,7 @@ const ProcessSection = React.memo(function ProcessSection({ isTabletOrBelow, red
         <div className="home-container">
           <h2 className="section-heading" style={{ textAlign: "center" }}>
             <span style={{ color: "var(--text-tertiary)" }}>ALUR </span>
-            <span style={{ color: "#FFFFFF" }}>SIMULASI</span>
+            <span style={{ color: "var(--text-primary)" }}>SIMULASI</span>
           </h2>
           <div
             style={{
@@ -148,7 +148,7 @@ const ProcessSection = React.memo(function ProcessSection({ isTabletOrBelow, red
         <div className="home-container">
           <h2 className="section-heading" style={{ textAlign: "center" }}>
             <span style={{ color: "var(--text-tertiary)" }}>ALUR </span>
-            <span style={{ color: "#FFFFFF" }}>SIMULASI</span>
+            <span style={{ color: "var(--text-primary)" }}>SIMULASI</span>
           </h2>
         </div>
         <div className="process-track-viewport" style={{ overflowX: "auto" }}>
@@ -179,7 +179,7 @@ const ProcessSection = React.memo(function ProcessSection({ isTabletOrBelow, red
           <Reveal delay={0} threshold={0.1} reducedMotion={reducedMotion}>
             <h2 className="section-heading" style={{ textAlign: "center" }}>
               <span style={{ color: "var(--text-tertiary)" }}>ALUR </span>
-              <span style={{ color: "#FFFFFF" }}>SIMULASI</span>
+              <span style={{ color: "var(--text-primary)" }}>SIMULASI</span>
             </h2>
           </Reveal>
         </div>

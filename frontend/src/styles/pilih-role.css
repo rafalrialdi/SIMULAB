@@ -6,7 +6,7 @@
 .pilih-page {
   position: relative;
   min-height: 100vh;
-  background: linear-gradient(180deg, #0d1117 0%, #101216 42%, #121212 100%);
+  background: linear-gradient(180deg, var(--canvas-top) 0%, var(--canvas-mid) 42%, var(--bg-default) 100%);
   color: var(--text-primary);
   font-family: var(--font-sans);
   overflow-x: clip;
@@ -46,10 +46,10 @@
   height: 58px;
   padding: 0 20px;
   border-radius: var(--radius-md);
-  background: rgba(24, 27, 33, 0.84);
+  background: rgba(var(--glass-rgb), 0.84);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(var(--ink-rgb), 0.12);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -72,7 +72,7 @@
   font-weight: 400;
   line-height: 1;
   letter-spacing: 0.04em;
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 .pilih-theme-icon {
@@ -82,7 +82,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #ffffff;
+  color: var(--text-primary);
   pointer-events: none;
   user-select: none;
 }
@@ -110,8 +110,8 @@
   width: 100%;
   height: 52px;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(var(--ink-rgb), 0.02);
+  border: 1px solid rgba(var(--ink-rgb), 0.22);
   display: flex;
   align-items: center;
   gap: 12px;
@@ -123,7 +123,7 @@
 }
 
 .pilih-search-box:hover {
-  border-color: rgba(255, 255, 255, 0.42);
+  border-color: rgba(var(--ink-rgb), 0.42);
 }
 
 .pilih-search-box:focus-within {
@@ -133,7 +133,7 @@
 }
 
 .pilih-search-icon {
-  color: rgba(255, 255, 255, 0.88);
+  color: var(--text-primary);
   flex-shrink: 0;
   transition: color 200ms ease;
 }
@@ -148,7 +148,7 @@
   border: 0;
   outline: none;
   background: transparent;
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: var(--font-sans);
   font-size: 16px;
   font-weight: 400;
@@ -160,7 +160,7 @@
 }
 
 .pilih-search-input::placeholder {
-  color: rgba(255, 255, 255, 0.44);
+  color: var(--text-tertiary);
 }
 
 .pilih-search-input::-webkit-search-cancel-button {
@@ -174,7 +174,7 @@
   border-radius: 50%;
   border: 0;
   background: transparent;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--text-secondary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -185,8 +185,8 @@
 }
 
 .pilih-search-clear:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
+  background: rgba(var(--ink-rgb), 0.1);
+  color: var(--text-primary);
 }
 
 /* ---------- Empty Search State (clean, no box background/border) ---------- */
@@ -205,7 +205,7 @@
 .pilih-empty-title {
   font-size: 18px;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 .pilih-empty-sub {
@@ -255,7 +255,7 @@
 }
 
 .pilih-title-lead {
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 .pilih-title-accent {
@@ -361,7 +361,7 @@
   line-height: 1.4;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.58);
+  color: var(--text-tertiary);
 }
 
 .role-card-name {
@@ -409,7 +409,7 @@
   font-size: 15px;
   font-weight: 500;
   line-height: 1.35;
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 .role-card-action {
@@ -465,3 +465,8 @@
     transform: rotate(-45deg) !important;
   }
 }
+
+[data-theme="light"] .pilih-title-accent {
+  background-image: linear-gradient(110deg, #134f91, #176ac2 72%, #237ccf);
+}
+[data-theme="light"] .role-card { border: 1px solid var(--divider); --accent-color: var(--primary); }

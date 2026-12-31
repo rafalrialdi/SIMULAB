@@ -2,22 +2,22 @@ import React, { useMemo } from "react";
 
 const NADA_MAP = {
   success: {
-    teks: "#81C784",
+    teks: "var(--success)",
     tint: "rgba(129, 199, 132, 0.10)",
     garis: "rgba(129, 199, 132, 0.30)",
   },
   warning: {
-    teks: "#FFD54F",
+    teks: "var(--warning)",
     tint: "rgba(255, 213, 79, 0.10)",
     garis: "rgba(255, 213, 79, 0.30)",
   },
   error: {
-    teks: "#E57373",
+    teks: "var(--error)",
     tint: "rgba(229, 115, 115, 0.10)",
     garis: "rgba(229, 115, 115, 0.30)",
   },
   primary: {
-    teks: "#42A5F5",
+    teks: "var(--primary)",
     tint: "rgba(66, 165, 245, 0.10)",
     garis: "rgba(66, 165, 245, 0.30)",
   },

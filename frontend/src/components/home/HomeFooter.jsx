@@ -1,20 +1,15 @@
 import React, { useMemo } from "react";
-import { Link } from "react-router-dom";
 import { FaGithub, FaInstagram } from "react-icons/fa";
-import { ROLES, FOOTER_ROLE_SLUGS } from "../../data/roles.js";
+import { CAREER_PHOTOS } from "./CareerPhotos.jsx";
 import { useInViewOnce } from "../../hooks/useHomepageMotion.js";
-import Reveal from "./Reveal.jsx";
 import CtaButton from "./CtaButton.jsx";
 
 const WORDMARK_LETTERS = [..."SIMULAB"];
 
-const HomeFooter = React.memo(function HomeFooter({ isMobile, reducedMotion, onAnchorClick }) {
+const HomeFooter = React.memo(function HomeFooter({ reducedMotion }) {
   const [wordmarkRef, wordmarkVisible] = useInViewOnce(0.25, reducedMotion);
 
-  const footerRoles = useMemo(
-    () => ROLES.filter((r) => FOOTER_ROLE_SLUGS.includes(r.slug)),
-    []
-  );
+  const [collageRef, collageVisible] = useInViewOnce(0.15, reducedMotion);
 
   const contactItems = useMemo(
     () => [
@@ -49,111 +44,14 @@ const HomeFooter = React.memo(function HomeFooter({ isMobile, reducedMotion, onA
   return (
     <footer className="home-footer">
       <div className="home-container">
-        {/* Giant SIMULAB wordmark (staggered rise + spring-pop hover) */}
-        <div ref={wordmarkRef} aria-label="SIMULAB" className="footer-wordmark">
-          {WORDMARK_LETTERS.map((ch, idx) => (
-            <span key={idx} className="footer-wordmark-slot">
-              <span
-                className={`footer-wordmark-char ${wordmarkVisible ? "is-visible" : ""}`.trim()}
-                style={{ "--d": `${idx * 55}ms` }}
-              >
-                {ch}
-              </span>
-            </span>
-          ))}
-        </div>
-
-        {/* Description left + CTA right */}
-        <div className="footer-mid">
-          <Reveal delay={0} threshold={0.15} reducedMotion={reducedMotion}>
-            <p
-              style={{
-                fontFamily: "var(--font-body)",
-                fontSize: "clamp(1rem, 1.3vw, 1.125rem)",
-                lineHeight: 1.55,
-                letterSpacing: "-0.02em",
-                color: "#FFFFFF",
-                maxWidth: "46ch",
-              }}
-            >
-              Simulasi kerja berbasis AI. Tanpa login, tanpa database.
-            </p>
-          </Reveal>
-
-          <Reveal delay={120} threshold={0.15} reducedMotion={reducedMotion}>
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: isMobile ? "flex-start" : "flex-end",
-                gap: "10px",
-              }}
-            >
-              <p
-                style={{
-                  fontFamily: "var(--font-body)",
-                  fontSize: "15px",
-                  lineHeight: "22px",
-                  color: "var(--text-tertiary)",
-                }}
-              >
-                Siap mulai?
-              </p>
-              <CtaButton to="/pilih" />
-            </div>
-          </Reveal>
-        </div>
-
-        {/* 4 evenly distributed columns */}
-        <div className="footer-cols">
-          <div>
-            <p style={colLabelStyle}>HALAMAN</p>
-            <div style={colListStyle}>
-              <a
-                href="#tugas"
-                className="link-underline"
-                onClick={(e) => onAnchorClick(e, "#tugas")}
-                style={colLinkStyle}
-              >
-                Tugas
-              </a>
-              <a
-                href="#penilaian"
-                className="link-underline"
-                onClick={(e) => onAnchorClick(e, "#penilaian")}
-                style={colLinkStyle}
-              >
-                Penilaian
-              </a>
-              <a
-                href="#cara-kerja"
-                className="link-underline"
-                onClick={(e) => onAnchorClick(e, "#cara-kerja")}
-                style={colLinkStyle}
-              >
-                Cara Kerja
-              </a>
-            </div>
+        <div ref={collageRef} className={`footer-studio ${collageVisible ? "is-visible" : ""}`}>
+          <div className="footer-collage" aria-hidden="true">
+            {CAREER_PHOTOS.map((photo, i) => <img key={photo.alt} src={photo.src} alt="" loading="lazy"
+              draggable={false} style={{ "--i": i, "--offset": i - 3.5 }} />)}
           </div>
-
+          <div className="footer-details">
           <div>
-            <p style={colLabelStyle}>ROLE</p>
-            <div style={colListStyle}>
-              {footerRoles.map((role) => (
-                <Link
-                  key={role.slug}
-                  to={`/simulasi/${role.slug}`}
-                  className="link-underline"
-                  style={colLinkStyle}
-                >
-                  {role.name}
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <p style={colLabelStyle}>INFO</p>
+            <p style={colLabelStyle}>INFORMASI</p>
             <div style={colListStyle}>
               <span style={colLinkStyle}>Tanpa login</span>
               <span style={colLinkStyle}>Tanpa database</span>
@@ -185,19 +83,30 @@ const HomeFooter = React.memo(function HomeFooter({ isMobile, reducedMotion, onA
               ))}
             </div>
           </div>
+          </div>
+        </div>
+        {/* Giant SIMULAB wordmark (staggered rise + spring-pop hover) */}
+        <div ref={wordmarkRef} aria-label="SIMULAB" className="footer-wordmark">
+          {WORDMARK_LETTERS.map((ch, idx) => (
+            <span key={idx} className="footer-wordmark-slot">
+              <span
+                className={`footer-wordmark-char ${wordmarkVisible ? "is-visible" : ""}`.trim()}
+                style={{ "--d": `${idx * 55}ms` }}
+              >
+                {ch}
+              </span>
+            </span>
+          ))}
         </div>
 
-        <p
-          style={{
-            marginTop: "clamp(2rem, 4vw, 3rem)",
-            textAlign: isMobile ? "left" : "right",
-            fontSize: "14px",
-            lineHeight: "22px",
-            color: "var(--text-tertiary)",
-          }}
-        >
-          © SimuLab
-        </p>
+        <div className="footer-bottom">
+          <span>© SimuLab</span>
+          <CtaButton to="/pilih" />
+          <a href="#home" className="link-underline" onClick={(event) => {
+            event.preventDefault();
+            document.getElementById("home")?.scrollIntoView({ behavior: reducedMotion ? "instant" : "smooth" });
+          }}>Kembali ke atas ↑</a>
+        </div>
       </div>
     </footer>
   );

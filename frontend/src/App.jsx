@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import ThemeToggle from "./components/ThemeToggle.jsx";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import HomePage from "./pages/HomePage.jsx";
@@ -64,6 +65,7 @@ export default function App() {
         <Route path="/simulasi/:slug" element={<SimulasiPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      <ThemeToggle />
     </>
   );
 }

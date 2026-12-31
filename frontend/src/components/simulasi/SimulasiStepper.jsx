@@ -36,13 +36,13 @@ const PentagonIcon = React.memo(function PentagonIcon({ num, state }) {
         </defs>
         <polygon
           points="24,2 46,18 38,44 10,44 2,18"
-          fill={isDone || isActive ? `url(#${gradId})` : "#181818"}
+          fill={isDone || isActive ? `url(#${gradId})` : "var(--surface-inset)"}
           stroke={
             isActive
               ? "#FFFFFF"
               : isDone
                 ? "#42A5F5"
-                : "rgba(255,255,255,0.22)"
+                : "var(--border)"
           }
           strokeWidth={isActive ? "2.2" : "1.5"}
           strokeLinejoin="round"

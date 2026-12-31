@@ -73,8 +73,8 @@ button {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.032) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.032) 1px, transparent 1px);
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   background-size: 64px 64px;
   mask-image: radial-gradient(ellipse 88% 82% at 50% 45%, #000 35%, rgba(0, 0, 0, 0.25) 100%);
   -webkit-mask-image: radial-gradient(ellipse 88% 82% at 50% 45%, #000 35%, rgba(0, 0, 0, 0.25) 100%);
@@ -83,7 +83,7 @@ button {
 .home-ambient-dots {
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(circle, rgba(66, 165, 245, 0.24) 1px, transparent 1.2px);
+  background-image: radial-gradient(circle, var(--grid-dot) 1px, transparent 1.2px);
   background-size: 64px 64px;
   background-position: -0.5px -0.5px;
   opacity: 0.65;
@@ -103,9 +103,38 @@ button {
   inset: 0;
   background: radial-gradient(
     540px circle at var(--mx, 72%) var(--my, 42%),
-    rgba(66, 165, 245, 0.09),
-    rgba(25, 118, 210, 0.03) 42%,
+    var(--spotlight),
+    var(--spotlight-edge) 42%,
     transparent 72%
   );
   will-change: background;
+}
+
+[data-theme="light"] .theme-logo { filter: brightness(0); }
+[data-theme="light"] .home-ambient-grain { opacity: .025; }
+.sim-page .home-ambient-spotlight, .pilih-page .home-ambient-spotlight { opacity: .62; }
+.theme-toggle {
+  position: fixed;
+  z-index: 100;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  width: 50px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--bg-paper);
+  color: var(--text-primary);
+  box-shadow: 0 5px 20px rgba(0,0,0,.19);
+  transition: transform 180ms ease, background-color 180ms ease;
+}
+.theme-toggle svg { width: 22px; height: 22px; }
+.theme-toggle:hover { transform: translateY(-3px); }
+@media (max-width: 640px) {
+  .theme-toggle { right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); width: 44px; height: 44px; }
+  .sim-container, .pilih-container { padding-bottom: 76px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle { transition: none; }
 }

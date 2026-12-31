@@ -14,6 +14,7 @@ const BrandMark = React.memo(function BrandMark({ compact = false }) {
       }}
     >
       <img
+        className="theme-logo"
         src={logoWhite}
         alt="Logo SimuLab"
         width={iconSize}
@@ -27,7 +28,7 @@ const BrandMark = React.memo(function BrandMark({ compact = false }) {
           fontWeight: 400,
           lineHeight: 1,
           letterSpacing: compact ? "0.04em" : "0.03em",
-          color: "#FFFFFF",
+          color: "var(--text-primary)",
           transform: "translateY(1px)",
         }}
       >
