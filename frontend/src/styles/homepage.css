@@ -1643,7 +1643,8 @@
   border-radius: clamp(4px, 1vw, 10px);
   border: 1px solid rgba(255,255,255,.5);
   box-shadow: 0 8px 16px rgba(0,0,0,.24);
-  transform: translate(calc(-50% + var(--offset) * 12%), 36%) rotate(calc(var(--offset) * 4deg)) scale(.68);
+  /* Keep the idle portraits visibly above the front panel; open-state geometry is unchanged. */
+  transform: translate(calc(-50% + var(--offset) * 18%), 35%) rotate(calc(var(--offset) * 4deg)) scale(.84);
   transform-origin: 50% 100%;
   transition: transform 620ms var(--ease-spring-soft);
   transition-delay: calc((7 - var(--i)) * 18ms);
@@ -1840,3 +1841,34 @@
 [data-theme="light"] .home-header.is-scrolled { box-shadow: 0 10px 26px -14px rgba(27,50,78,.28); }
 [data-theme="light"] .mobile-accordion-inner { color: var(--on-primary); }
 .stats-section { --primary-tint: #b4dcff; }
+
+/* Approved desktop hero proportions and inline breathing room. */
+@media (min-width: 1025px) {
+  .home-hero-grid {
+    grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+    gap: clamp(1.5rem, 3vw, 3.5rem);
+  }
+  .home-hero-inner { padding-block: clamp(1.5rem, 4vh, 3rem); }
+  .home-hero-inner.home-container, .home-hero .home-container {
+    padding-inline: clamp(3.75rem, 6vw, 6.5rem);
+  }
+  .home-hero-copy { gap: clamp(1.4rem, 2.5vw, 2.5rem); }
+  .home-hero-line1 { font-size: clamp(3rem, min(9.75vw, 19vh), 8.8rem); }
+  .home-hero-line2 { font-size: clamp(4rem, min(12.8vw, 25vh), 11.6rem); }
+  .home-hero-line3 { font-size: clamp(2.5rem, min(7.68vw, 15vh), 6.88rem); }
+  .career-folder {
+    width: min(100%, 800px);
+    --folder-left: 9%;
+    --folder-right: 9%;
+    transform: translateY(-7%);
+  }
+}
+
+/* Reserve headroom for the existing -0.08em hover lift without removing the reveal mask. */
+.footer-wordmark-slot {
+  padding-top: 0.12em;
+  font-size: clamp(4.2rem, 23vw, 25rem);
+}
+@supports (font-size: 1cqw) {
+  .footer-wordmark-slot { font-size: 37cqw; }
+}
