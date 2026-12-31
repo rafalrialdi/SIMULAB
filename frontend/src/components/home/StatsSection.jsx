@@ -47,42 +47,19 @@ const CountUpNumber = React.memo(function CountUpNumber({
   );
 });
 
-const StatsSection = React.memo(function StatsSection({ isMobile, reducedMotion }) {
+const StatsSection = React.memo(function StatsSection({ reducedMotion }) {
   const [countRef, countVisible] = useInViewOnce(0.25, reducedMotion);
 
   return (
     <section id="angka" className="stats-section" ref={countRef}>
-      {isMobile ? (
-        <div style={{ overflow: "hidden", marginBottom: "8px" }}>
-          <div className="stats-marquee-track">
-            {[0, 1, 2].map((copy) => (
-              <span
-                key={copy}
-                aria-hidden={copy > 0}
-                style={{
-                  fontFamily: "var(--font-display)",
-                  fontSize: "clamp(2.8rem, 13vw, 4.2rem)",
-                  lineHeight: 1,
-                  letterSpacing: "-0.015em",
-                  color: "#FFFFFF",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                SEMUA TAHAP PUNYA <span style={{ color: "var(--primary-tint)" }}>BOBOT</span> ANGKA
-              </span>
-            ))}
-          </div>
-        </div>
-      ) : (
-        <div className="home-container">
-          <Reveal delay={100} threshold={0.15} reducedMotion={reducedMotion}>
-            <h2 className="stats-title">
-              SEMUA TAHAP PUNYA{" "}
-              <span style={{ color: "var(--primary-tint)" }}>BOBOT</span> ANGKA
-            </h2>
-          </Reveal>
-        </div>
-      )}
+      <div className="home-container">
+        <Reveal delay={100} threshold={0.15} reducedMotion={reducedMotion}>
+          <h2 className="stats-title">
+            SEMUA TAHAP PUNYA{" "}
+            <span style={{ color: "var(--primary-tint)" }}>BOBOT</span> ANGKA
+          </h2>
+        </Reveal>
+      </div>
 
       <div className="home-container">
         <div className="stats-grid">
